@@ -1,0 +1,781 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم الجمعية | Food Rescue</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: #F7F8F5;
+            color: #24352E;
+        }
+
+        .layout {
+            min-height: 100vh;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 245px;
+            flex-shrink: 0;
+            background: #153D32;
+            color: white;
+            padding: 28px 18px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: 800;
+            margin-bottom: 42px;
+            padding: 0 12px;
+        }
+
+        .brand span {
+            color: #E7A94B;
+        }
+
+        .menu-title {
+            font-size: 11px;
+            color: #A8BDB3;
+            margin: 0 12px 14px;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-menu a {
+            color: #D8E5DE;
+            text-decoration: none;
+            padding: 12px 14px;
+            border-radius: 9px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: .2s;
+        }
+
+        .nav-menu a:hover,
+        .nav-menu a.active {
+            background: #24604A;
+            color: white;
+        }
+
+        .nav-icon {
+            font-size: 18px;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid #376052;
+        }
+
+        .sidebar-bottom a {
+            color: #D8E5DE;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .main-area {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topbar {
+            height: 78px;
+            background: white;
+            border-bottom: 1px solid #E5EBE7;
+            padding: 0 35px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .topbar h2 {
+            color: #24352E;
+            font-size: 17px;
+            margin: 0;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .avatar {
+            width: 41px;
+            height: 41px;
+            border-radius: 50%;
+            background: #EAF4ED;
+            color: #176B4D;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+        }
+
+        .profile-info strong {
+            display: block;
+            font-size: 12px;
+        }
+
+        .profile-info span {
+            display: block;
+            color: #7B8981;
+            font-size: 10px;
+        }
+
+        .content {
+            max-width: 1450px;
+            margin: auto;
+            padding: 32px;
+        }
+
+        .welcome {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 27px;
+        }
+
+        .welcome h1 {
+            font-size: 25px;
+            color: #153D32;
+            margin: 0 0 7px;
+        }
+
+        .welcome p {
+            color: #7B8981;
+            font-size: 13px;
+            margin: 0;
+            line-height: 1.8;
+        }
+
+        .browse-button {
+            background: #176B4D;
+            color: white;
+            text-decoration: none;
+            padding: 12px 18px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #E5EBE7;
+            border-radius: 13px;
+            padding: 21px;
+        }
+
+        .stat-card p {
+            color: #7B8981;
+            font-size: 12px;
+            margin: 0 0 10px;
+        }
+
+        .stat-card h3 {
+            color: #153D32;
+            font-size: 27px;
+            margin: 0 0 5px;
+        }
+
+        .stat-card span {
+            color: #89958E;
+            font-size: 10px;
+        }
+
+        .section-card {
+            background: white;
+            border: 1px solid #E5EBE7;
+            border-radius: 14px;
+            padding: 23px;
+            margin-bottom: 25px;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .section-heading h2 {
+            color: #153D32;
+            font-size: 17px;
+            margin: 0 0 5px;
+        }
+
+        .section-heading p {
+            color: #89958E;
+            font-size: 11px;
+            margin: 0;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .search,
+        .category-select {
+            border: 1px solid #DDE5DF;
+            border-radius: 8px;
+            padding: 11px 13px;
+            font-family: inherit;
+            font-size: 12px;
+            background: #FCFDFC;
+            outline: none;
+        }
+
+        .search {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .category-select {
+            min-width: 160px;
+        }
+
+        .search:focus,
+        .category-select:focus {
+            border-color: #176B4D;
+        }
+
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 17px;
+        }
+
+        .food-card {
+            border: 1px solid #E5EBE7;
+            border-radius: 12px;
+            overflow: hidden;
+            background: white;
+            transition: .2s;
+        }
+
+        .food-card:hover {
+            border-color: #B5CCBD;
+            transform: translateY(-3px);
+        }
+
+        .food-image {
+            height: 150px;
+            background: #EAF4ED;
+            display: grid;
+            place-items: center;
+            font-size: 52px;
+        }
+
+        .food-body {
+            padding: 17px;
+        }
+
+        .food-category {
+            display: inline-block;
+            color: #176B4D;
+            background: #EAF4ED;
+            border-radius: 20px;
+            padding: 4px 9px;
+            font-size: 10px;
+            margin-bottom: 10px;
+        }
+
+        .food-body h3 {
+            color: #24352E;
+            font-size: 15px;
+            margin: 0 0 12px;
+        }
+
+        .food-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .food-info span {
+            color: #7B8981;
+            font-size: 11px;
+        }
+
+        .request-button {
+            width: 100%;
+            border: none;
+            background: #176B4D;
+            color: white;
+            border-radius: 8px;
+            padding: 11px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .request-button:hover {
+            background: #153D32;
+        }
+
+        .empty-state {
+            display: none;
+            text-align: center;
+            color: #89958E;
+            padding: 30px;
+            font-size: 13px;
+            grid-column: 1 / -1;
+        }
+
+        .requests-table {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 600px;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: right;
+            background: #F8FAF8;
+            color: #7B8981;
+            font-size: 11px;
+            padding: 14px;
+        }
+
+        td {
+            padding: 15px 14px;
+            border-bottom: 1px solid #EEF1EF;
+            font-size: 12px;
+            color: #34463D;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .status-pending {
+            background: #FFF4E3;
+            color: #B7791F;
+        }
+
+        .status-accepted {
+            background: #EAF4ED;
+            color: #218653;
+        }
+
+        .status-rejected {
+            background: #FCECEC;
+            color: #C04444;
+        }
+
+        .footer {
+            text-align: center;
+            color: #89958E;
+            font-size: 11px;
+            padding: 20px;
+        }
+
+        @media (max-width: 1050px) {
+            .food-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 750px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: auto;
+                padding: 15px;
+            }
+
+            .brand {
+                margin-bottom: 15px;
+            }
+
+            .menu-title,
+            .sidebar-bottom {
+                display: none;
+            }
+
+            .nav-menu {
+                flex-direction: row;
+                overflow-x: auto;
+            }
+
+            .nav-menu a {
+                white-space: nowrap;
+                font-size: 11px;
+            }
+
+            .topbar {
+                padding: 0 18px;
+                height: 65px;
+            }
+
+            .content {
+                padding: 20px 14px;
+            }
+
+            .welcome {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .welcome h1 {
+                font-size: 21px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .food-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-card {
+                padding: 16px 12px;
+            }
+
+            .profile-info {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="brand">Food <span>Rescue.</span></div>
+
+        <p class="menu-title">القائمة الرئيسية</p>
+
+        <nav class="nav-menu">
+            <a href="charity.html" class="active">
+                <span class="nav-icon">▦</span>
+                لوحة التحكم
+            </a>
+
+            <a href="#availableFood">
+                <span class="nav-icon">♧</span>
+                التبرعات المتاحة
+            </a>
+
+            <a href="#myRequests">
+                <span class="nav-icon">◷</span>
+                طلباتي
+            </a>
+
+            <a href="index.html">
+                <span class="nav-icon">⌂</span>
+                الصفحة الرئيسية
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="login.html">↪ تسجيل الخروج</a>
+        </div>
+
+    </aside>
+
+
+    <main class="main-area">
+
+        <!-- Topbar -->
+        <header class="topbar">
+            <h2>لوحة تحكم الجمعية الخيرية</h2>
+
+            <div class="profile">
+                <div class="avatar">ج</div>
+
+                <div class="profile-info">
+                    <strong>حساب الجمعية</strong>
+                    <span>جمعية معتمدة</span>
+                </div>
+            </div>
+        </header>
+
+
+        <div class="content">
+
+            <!-- Welcome -->
+            <section class="welcome">
+                <div>
+                    <h1>مرحباً بك في Food Rescue</h1>
+                    <p>
+                        استكشف التبرعات الغذائية المتاحة، وقدّم طلبات الاستلام
+                        لإيصال فائض الطعام إلى الفئات المستحقة.
+                    </p>
+                </div>
+
+                <a href="#availableFood" class="browse-button">
+                    استعراض التبرعات المتاحة
+                </a>
+            </section>
+
+
+            <!-- Statistics -->
+            <section class="stats">
+
+                <div class="stat-card">
+                    <p>التبرعات المتاحة</p>
+                    <h3>32</h3>
+                    <span>تبرع معتمد يمكن التقدم للحصول عليه</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>الطلبات المقدمة</p>
+                    <h3>12</h3>
+                    <span>إجمالي طلبات الجمعية</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>الطلبات المقبولة</p>
+                    <h3>8</h3>
+                    <span>طلبات تمت الموافقة عليها</span>
+                </div>
+
+            </section>
+
+
+            <!-- Available Donations -->
+            <section class="section-card" id="availableFood">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>التبرعات الغذائية المتاحة</h2>
+                        <p>استعرض فرص الحصول على فائض الطعام المعتمد</p>
+                    </div>
+                </div>
+
+                <div class="filters">
+                    <input type="search" id="searchInput" class="search"
+                           placeholder="ابحث عن نوع الطعام...">
+
+                    <select id="categoryFilter" class="category-select">
+                        <option value="all">جميع التصنيفات</option>
+                        <option value="وجبات جاهزة">وجبات جاهزة</option>
+                        <option value="مخبوزات">مخبوزات</option>
+                        <option value="خضروات وفواكه">خضروات وفواكه</option>
+                    </select>
+                </div>
+
+                <div class="food-grid" id="foodGrid">
+
+                    <article class="food-card" data-category="وجبات جاهزة">
+                        <div class="food-image">🍱</div>
+                        <div class="food-body">
+                            <span class="food-category">وجبات جاهزة</span>
+                            <h3>وجبات غذائية متكاملة</h3>
+
+                            <div class="food-info">
+                                <span>📦 الكمية: 20 وجبة</span>
+                                <span>📍 الموقع: وسط المدينة</span>
+                                <span>⏱️ آخر وقت للاستلام: 6:00 مساءً</span>
+                            </div>
+
+                            <button class="request-button"
+                                    onclick="requestDonation('وجبات غذائية متكاملة')">
+                                تقديم طلب استلام
+                            </button>
+                        </div>
+                    </article>
+
+
+                    <article class="food-card" data-category="مخبوزات">
+                        <div class="food-image">🥐</div>
+                        <div class="food-body">
+                            <span class="food-category">مخبوزات</span>
+                            <h3>مخبوزات طازجة</h3>
+
+                            <div class="food-info">
+                                <span>📦 الكمية: 15 قطعة</span>
+                                <span>📍 الموقع: المنطقة التجارية</span>
+                                <span>⏱️ آخر وقت للاستلام: 5:00 مساءً</span>
+                            </div>
+
+                            <button class="request-button"
+                                    onclick="requestDonation('مخبوزات طازجة')">
+                                تقديم طلب استلام
+                            </button>
+                        </div>
+                    </article>
+
+
+                    <article class="food-card" data-category="خضروات وفواكه">
+                        <div class="food-image">🥦</div>
+                        <div class="food-body">
+                            <span class="food-category">خضروات وفواكه</span>
+                            <h3>سلة خضروات وفواكه</h3>
+
+                            <div class="food-info">
+                                <span>📦 الكمية: 10 كجم</span>
+                                <span>📍 الموقع: الحي السكني</span>
+                                <span>⏱️ آخر وقت للاستلام: 7:00 مساءً</span>
+                            </div>
+
+                            <button class="request-button"
+                                    onclick="requestDonation('سلة خضروات وفواكه')">
+                                تقديم طلب استلام
+                            </button>
+                        </div>
+                    </article>
+
+
+                    <div class="empty-state" id="emptyState">
+                        لا توجد تبرعات تطابق معايير البحث.
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- Requests -->
+            <section class="section-card" id="myRequests">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>متابعة طلباتي</h2>
+                        <p>راجع حالة طلبات الاستلام المقدمة من الجمعية</p>
+                    </div>
+                </div>
+
+                <div class="requests-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>التبرع</th>
+                                <th>تاريخ الطلب</th>
+                                <th>الكمية المطلوبة</th>
+                                <th>حالة الطلب</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td>وجبات غذائية متكاملة</td>
+                                <td>02 ديسمبر 2026</td>
+                                <td>10 وجبات</td>
+                                <td><span class="status status-pending">قيد المراجعة</span></td>
+                            </tr>
+
+                            <tr>
+                                <td>مخبوزات طازجة</td>
+                                <td>01 ديسمبر 2026</td>
+                                <td>10 قطع</td>
+                                <td><span class="status status-accepted">تم القبول</span></td>
+                            </tr>
+
+                            <tr>
+                                <td>سلة خضروات وفواكه</td>
+                                <td>29 نوفمبر 2026</td>
+                                <td>5 كجم</td>
+                                <td><span class="status status-rejected">لم تتم الموافقة</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+
+            <footer class="footer">
+                Food Rescue © 2026 — نحو مجتمع أكثر تكافلاً واستدامة.
+            </footer>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<script>
+    const searchInput = document.getElementById("searchInput");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const foodCards = document.querySelectorAll(".food-card");
+    const emptyState = document.getElementById("emptyState");
+
+    function filterFood() {
+        const search = searchInput.value.trim().toLowerCase();
+        const category = categoryFilter.value;
+        let visibleCount = 0;
+
+        foodCards.forEach(card => {
+            const name = card.querySelector("h3").textContent.toLowerCase();
+            const cardCategory = card.dataset.category;
+
+            const matchesSearch = name.includes(search);
+            const matchesCategory =
+                category === "all" || category === cardCategory;
+
+            const visible = matchesSearch && matchesCategory;
+
+            card.style.display = visible ? "" : "none";
+
+            if (visible) visibleCount++;
+        });
+
+        emptyState.style.display =
+            visibleCount === 0 ? "block" : "none";
+    }
+
+    searchInput.addEventListener("input", filterFood);
+    categoryFilter.addEventListener("change", filterFood);
+
+    function requestDonation(name) {
+        alert(
+            "التبرع المحدد: " + name +
+            "\n\nهذه واجهة تجريبية. سيتم تفعيل إرسال طلب الاستلام وحفظه بعد ربط قاعدة البيانات."
+        );
+    }
+</script>
+
+</body>
+</html>

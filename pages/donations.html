@@ -1,0 +1,823 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إضافة تبرع غذائي | AI Food Rescue</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: #F7F8F5;
+            color: #24352E;
+            margin: 0;
+        }
+
+        .page-header {
+            background: #153D32;
+            color: white;
+            padding: 22px 7%;
+        }
+
+        .header-content {
+            max-width: 1100px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .brand {
+            color: white;
+            font-size: 23px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .brand span {
+            color: #E7A94B;
+        }
+
+        .back-link {
+            color: #E1EEE7;
+            font-size: 13px;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            color: #E7A94B;
+        }
+
+        .main-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .intro {
+            margin-bottom: 28px;
+        }
+
+        .intro h1 {
+            color: #153D32;
+            font-size: 27px;
+            margin: 0 0 8px;
+        }
+
+        .intro p {
+            color: #7B8981;
+            font-size: 14px;
+            line-height: 1.9;
+            margin: 0;
+        }
+
+        .progress-card {
+            background: white;
+            border: 1px solid #E5EBE7;
+            border-radius: 12px;
+            padding: 18px 22px;
+            margin-bottom: 22px;
+        }
+
+        .progress-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            font-size: 12px;
+            color: #7B8981;
+        }
+
+        .progress-heading strong {
+            color: #176B4D;
+        }
+
+        .progress-track {
+            height: 7px;
+            background: #EAF0EC;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 100%;
+            background: #176B4D;
+            border-radius: 20px;
+        }
+
+        .form-card {
+            background: white;
+            border: 1px solid #E5EBE7;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 22px;
+        }
+
+        .form-section-heading {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 25px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid #EEF1EF;
+        }
+
+        .section-number {
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            border-radius: 10px;
+            background: #EAF4ED;
+            color: #176B4D;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+        }
+
+        .form-section-heading h2 {
+            font-size: 17px;
+            color: #153D32;
+            margin: 0 0 3px;
+        }
+
+        .form-section-heading p {
+            font-size: 12px;
+            color: #7B8981;
+            margin: 0;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #34463D;
+        }
+
+        .required {
+            color: #C04444;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #DDE5DF;
+            border-radius: 9px;
+            background: #FCFDFC;
+            font-family: inherit;
+            font-size: 13px;
+            color: #24352E;
+            outline: none;
+            transition: .2s;
+        }
+
+        .form-control:focus {
+            border-color: #176B4D;
+            box-shadow: 0 0 0 3px rgba(23, 107, 77, .09);
+        }
+
+        .form-control::placeholder {
+            color: #A3AEA7;
+        }
+
+        textarea.form-control {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .hint {
+            color: #89958E;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        /* Image Upload */
+
+        .upload-area {
+            border: 2px dashed #C8D8CD;
+            border-radius: 12px;
+            padding: 30px 15px;
+            text-align: center;
+            background: #FAFCFA;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .upload-area:hover {
+            border-color: #176B4D;
+            background: #F2F8F3;
+        }
+
+        .upload-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .upload-area strong {
+            display: block;
+            color: #176B4D;
+            font-size: 14px;
+        }
+
+        .upload-area span {
+            color: #89958E;
+            font-size: 11px;
+        }
+
+        .upload-area input {
+            display: none;
+        }
+
+        .image-preview {
+            display: none;
+            max-width: 220px;
+            max-height: 170px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin: 15px auto 0;
+        }
+
+        .remove-image {
+            display: none;
+            margin: 10px auto 0;
+            border: none;
+            background: #FCECEC;
+            color: #C04444;
+            padding: 7px 14px;
+            border-radius: 7px;
+            font-family: inherit;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        /* Safety Notice */
+
+        .safety-notice {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 16px;
+            background: #FFF8EA;
+            border: 1px solid #F3E4C5;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .safety-notice strong {
+            display: block;
+            font-size: 13px;
+            color: #805B1E;
+            margin-bottom: 4px;
+        }
+
+        .safety-notice p {
+            color: #8C754B;
+            font-size: 11px;
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        /* Actions */
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .btn-submit,
+        .btn-cancel {
+            border-radius: 9px;
+            padding: 12px 25px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            border: none;
+            transition: .2s;
+        }
+
+        .btn-submit {
+            color: white;
+            background: #176B4D;
+        }
+
+        .btn-submit:hover {
+            background: #153D32;
+        }
+
+        .btn-submit:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        .btn-cancel {
+            background: white;
+            color: #66756C;
+            border: 1px solid #DDE5DF;
+        }
+
+        .btn-cancel:hover {
+            background: #F7F8F5;
+        }
+
+        /* Messages */
+
+        .message {
+            display: none;
+            padding: 14px;
+            margin-top: 18px;
+            border-radius: 9px;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .message.success {
+            display: block;
+            background: #EAF4ED;
+            color: #176B4D;
+        }
+
+        .message.error {
+            display: block;
+            background: #FCECEC;
+            color: #C04444;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: #89958E;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 650px) {
+            .page-header {
+                padding: 18px 15px;
+            }
+
+            .brand {
+                font-size: 19px;
+            }
+
+            .back-link {
+                font-size: 11px;
+            }
+
+            .main-container {
+                margin: 28px auto;
+                padding: 0 15px;
+            }
+
+            .form-card {
+                padding: 20px 15px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .intro h1 {
+                font-size: 22px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .btn-submit,
+            .btn-cancel {
+                text-align: center;
+                width: 100%;
+            }
+
+            .progress-card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="page-header">
+    <div class="header-content">
+        <a href="index.html" class="brand">AI Food <span>Rescue.</span></a>
+        <a href="restaurant.html" class="back-link">← العودة إلى لوحة التحكم</a>
+    </div>
+</header>
+
+
+<main class="main-container">
+
+    <section class="intro">
+        <h1>إضافة تبرع غذائي جديد</h1>
+        <p>
+            شارك فائض الطعام الصالح للاستهلاك من خلال تسجيل بيانات التبرع
+            بدقة، لمساعدة الجمعيات الخيرية على الوصول إلى الغذاء المتاح
+            وتوجيهه إلى المستفيدين.
+        </p>
+    </section>
+
+
+    <div class="progress-card">
+        <div class="progress-heading">
+            <span>نموذج تسجيل التبرع</span>
+            <strong>جميع البيانات في صفحة واحدة</strong>
+        </div>
+
+        <div class="progress-track">
+            <div class="progress-fill"></div>
+        </div>
+    </div>
+
+
+    <form id="donationForm" novalidate>
+
+        <!-- Section 1 -->
+        <section class="form-card">
+
+            <div class="form-section-heading">
+                <div class="section-number">01</div>
+                <div>
+                    <h2>المعلومات الأساسية</h2>
+                    <p>حدد نوع الطعام والكمية المتاحة للتبرع</p>
+                </div>
+            </div>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="foodName">اسم الطعام <span class="required">*</span></label>
+                    <input class="form-control" type="text" id="foodName"
+                           placeholder="مثال: وجبات أرز ودجاج" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="foodType">تصنيف الطعام <span class="required">*</span></label>
+                    <select class="form-control" id="foodType" required>
+                        <option value="">اختر التصنيف</option>
+                        <option value="وجبات جاهزة">وجبات جاهزة</option>
+                        <option value="مخبوزات">مخبوزات</option>
+                        <option value="خضروات وفواكه">خضروات وفواكه</option>
+                        <option value="منتجات ألبان">منتجات ألبان</option>
+                        <option value="مواد غذائية جافة">مواد غذائية جافة</option>
+                        <option value="أخرى">أخرى</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="quantity">الكمية المتاحة <span class="required">*</span></label>
+                    <input class="form-control" type="number" id="quantity"
+                           min="1" step="any" placeholder="أدخل الكمية" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="unit">وحدة القياس <span class="required">*</span></label>
+                    <select class="form-control" id="unit" required>
+                        <option value="">اختر وحدة القياس</option>
+                        <option value="وجبة">وجبة</option>
+                        <option value="كيلوجرام">كيلوجرام</option>
+                        <option value="قطعة">قطعة</option>
+                        <option value="عبوة">عبوة</option>
+                        <option value="لتر">لتر</option>
+                    </select>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Section 2 -->
+        <section class="form-card">
+
+            <div class="form-section-heading">
+                <div class="section-number">02</div>
+                <div>
+                    <h2>صورة التبرع</h2>
+                    <p>أضف صورة واضحة تساعد الجمعية على التعرف على الطعام</p>
+                </div>
+            </div>
+
+            <div class="form-group">
+
+                <label>صورة الطعام</label>
+
+                <label class="upload-area" for="foodImage">
+                    <div class="upload-icon">📷</div>
+                    <strong>اضغط لاختيار صورة الطعام</strong>
+                    <span>الصيغ المدعومة: JPG و PNG و WEBP</span>
+
+                    <input type="file" id="foodImage"
+                           accept="image/png,image/jpeg,image/webp">
+
+                    <img id="imagePreview" class="image-preview"
+                         alt="معاينة صورة التبرع">
+                </label>
+
+                <button type="button" id="removeImage" class="remove-image">
+                    إزالة الصورة
+                </button>
+
+                <span class="hint">
+                    يفضل استخدام صورة حديثة وواضحة تعكس حالة الطعام الفعلية.
+                    الحد الأقصى لحجم الصورة 5 ميجابايت.
+                </span>
+
+            </div>
+
+        </section>
+
+
+        <!-- Section 3 -->
+        <section class="form-card">
+
+            <div class="form-section-heading">
+                <div class="section-number">03</div>
+                <div>
+                    <h2>معلومات الصلاحية والسلامة</h2>
+                    <p>حدد التوقيت المناسب للاستلام ومتطلبات حفظ الطعام</p>
+                </div>
+            </div>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="preparedAt">وقت التحضير <span class="required">*</span></label>
+                    <input class="form-control" type="datetime-local"
+                           id="preparedAt" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="expiryAt">موعد انتهاء الصلاحية أو آخر وقت للاستهلاك <span class="required">*</span></label>
+                    <input class="form-control" type="datetime-local"
+                           id="expiryAt" required>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="storage">تعليمات التخزين والسلامة الغذائية</label>
+                    <textarea class="form-control" id="storage"
+                              placeholder="مثال: يحفظ مبرداً، ويجب نقله في حاويات مناسبة..."></textarea>
+                    <span class="hint">
+                        اذكر أي متطلبات ضرورية للحفاظ على جودة الطعام وسلامته.
+                    </span>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Section 4 -->
+        <section class="form-card">
+
+            <div class="form-section-heading">
+                <div class="section-number">04</div>
+                <div>
+                    <h2>معلومات الاستلام</h2>
+                    <p>حدد موقع التبرع وأي تفاصيل إضافية للاستلام</p>
+                </div>
+            </div>
+
+            <div class="form-grid">
+
+                <div class="form-group full-width">
+                    <label for="location">عنوان الاستلام <span class="required">*</span></label>
+                    <input class="form-control" type="text" id="location"
+                           placeholder="المدينة، المنطقة، الشارع، والعنوان بالتفصيل"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="pickupStart">بداية فترة الاستلام <span class="required">*</span></label>
+                    <input class="form-control" type="datetime-local"
+                           id="pickupStart" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="pickupEnd">نهاية فترة الاستلام <span class="required">*</span></label>
+                    <input class="form-control" type="datetime-local"
+                           id="pickupEnd" required>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="notes">ملاحظات إضافية</label>
+                    <textarea class="form-control" id="notes"
+                              placeholder="أضف أي معلومات قد تساعد الجمعية في تنظيم عملية الاستلام..."></textarea>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Safety Notice -->
+        <div class="safety-notice">
+            <div>⚠️</div>
+
+            <div>
+                <strong>مسؤولية سلامة الغذاء</strong>
+                <p>
+                    يجب التأكد من صلاحية الطعام للاستهلاك الآدمي،
+                    والإفصاح عن أي معلومات تتعلق بالحفظ أو المكونات أو مسببات الحساسية.
+                    لا تقم بإتاحة أي طعام غير آمن أو مجهول الحالة.
+                </p>
+            </div>
+        </div>
+
+
+        <!-- Actions -->
+        <div class="form-actions">
+
+            <a href="restaurant.html" class="btn-cancel">
+                إلغاء
+            </a>
+
+            <button type="submit" class="btn-submit">
+                إرسال التبرع للمراجعة ←
+            </button>
+
+        </div>
+
+        <div id="formMessage" class="message"
+             role="status" aria-live="polite"></div>
+
+    </form>
+
+</main>
+
+
+<footer class="footer">
+    AI Food Rescue © 2026
+    — منصة رقمية للحد من هدر الغذاء وتعزيز التكافل المجتمعي.
+</footer>
+
+
+<script>
+    const imageInput = document.getElementById("foodImage");
+    const imagePreview = document.getElementById("imagePreview");
+    const removeImage = document.getElementById("removeImage");
+    const donationForm = document.getElementById("donationForm");
+    const formMessage = document.getElementById("formMessage");
+
+    let imageUrl = null;
+
+    // Image Preview
+    imageInput.addEventListener("change", function () {
+        const file = this.files[0];
+
+        clearImagePreview();
+
+        if (!file) return;
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            this.value = "";
+            showMessage("يرجى اختيار صورة بصيغة JPG أو PNG أو WEBP.", "error");
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            this.value = "";
+            showMessage("حجم الصورة يجب ألا يتجاوز 5 ميجابايت.", "error");
+            return;
+        }
+
+        imageUrl = URL.createObjectURL(file);
+        imagePreview.src = imageUrl;
+        imagePreview.style.display = "block";
+        removeImage.style.display = "block";
+
+        showMessage("", "");
+    });
+
+
+    // Remove Image
+    removeImage.addEventListener("click", function () {
+        imageInput.value = "";
+        clearImagePreview();
+    });
+
+
+    function clearImagePreview() {
+        if (imageUrl) {
+            URL.revokeObjectURL(imageUrl);
+            imageUrl = null;
+        }
+
+        imagePreview.removeAttribute("src");
+        imagePreview.style.display = "none";
+        removeImage.style.display = "none";
+    }
+
+
+    // Form Validation
+    donationForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        if (!donationForm.reportValidity()) {
+            return;
+        }
+
+        const quantity = Number(document.getElementById("quantity").value);
+
+        const preparedAt = new Date(document.getElementById("preparedAt").value);
+        const expiryAt = new Date(document.getElementById("expiryAt").value);
+        const pickupStart = new Date(document.getElementById("pickupStart").value);
+        const pickupEnd = new Date(document.getElementById("pickupEnd").value);
+
+        const now = new Date();
+
+        if (!Number.isFinite(quantity) || quantity <= 0) {
+            showMessage("يرجى إدخال كمية صحيحة أكبر من صفر.", "error");
+            return;
+        }
+
+        if (Number.isNaN(preparedAt.getTime()) ||
+            Number.isNaN(expiryAt.getTime()) ||
+            Number.isNaN(pickupStart.getTime()) ||
+            Number.isNaN(pickupEnd.getTime())) {
+            showMessage("يرجى التأكد من إدخال جميع المواعيد بشكل صحيح.", "error");
+            return;
+        }
+
+        if (preparedAt > now) {
+            showMessage("وقت التحضير لا يمكن أن يكون في المستقبل.", "error");
+            return;
+        }
+
+        if (expiryAt <= preparedAt || expiryAt <= now) {
+            showMessage("يرجى إدخال موعد صلاحية صحيح ولاحق لوقت التحضير.", "error");
+            return;
+        }
+
+        if (pickupStart < now || pickupEnd <= pickupStart) {
+            showMessage("يرجى التأكد من صحة فترة الاستلام وأنها لم تبدأ بعد.", "error");
+            return;
+        }
+
+        if (pickupEnd > expiryAt) {
+            showMessage("يجب أن تنتهي فترة الاستلام قبل موعد انتهاء صلاحية الطعام.", "error");
+            return;
+        }
+
+        showMessage(
+            "تم التحقق من البيانات بنجاح. هذه واجهة تجريبية، ولم يتم حفظ التبرع لأن النظام لم يُربط بقاعدة البيانات بعد.",
+            "success"
+        );
+    });
+
+
+    function showMessage(message, type) {
+        if (!message) {
+            formMessage.textContent = "";
+            formMessage.className = "message";
+            return;
+        }
+
+        formMessage.textContent = message;
+        formMessage.className = "message " + type;
+    }
+</script>
+
+</body>
+</html>

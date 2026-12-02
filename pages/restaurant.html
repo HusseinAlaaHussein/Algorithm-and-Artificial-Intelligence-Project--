@@ -1,0 +1,881 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم المطعم | AI Food Rescue</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: #F7F8F5;
+            margin: 0;
+            color: #24352E;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .dashboard-layout {
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* Sidebar */
+
+        .sidebar {
+            width: 250px;
+            background: #153D32;
+            color: white;
+            padding: 28px 18px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: 800;
+            margin-bottom: 45px;
+            padding: 0 12px;
+            color: white;
+        }
+
+        .brand span {
+            color: #E7A94B;
+        }
+
+        .sidebar-label {
+            color: #A8BDB3;
+            font-size: 12px;
+            margin: 0 12px 15px;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sidebar-nav a {
+            color: #D8E5DE;
+            padding: 12px 14px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+
+        .sidebar-nav a:hover,
+        .sidebar-nav a.active {
+            background: #24604A;
+            color: white;
+        }
+
+        .nav-icon {
+            font-size: 18px;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 25px;
+            border-top: 1px solid #376052;
+        }
+
+        .sidebar-bottom a {
+            color: #D8E5DE;
+            font-size: 14px;
+            display: block;
+        }
+
+        .sidebar-bottom a:hover {
+            color: #E7A94B;
+        }
+
+        /* Main Area */
+
+        .main-area {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topbar {
+            min-height: 82px;
+            background: white;
+            border-bottom: 1px solid #E5EBE7;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 35px;
+            gap: 15px;
+        }
+
+        .topbar h2 {
+            font-size: 18px;
+            color: #24352E;
+            margin: 0;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .profile-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #EAF4ED;
+            color: #176B4D;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+        }
+
+        .profile-info strong {
+            display: block;
+            font-size: 13px;
+            color: #24352E;
+        }
+
+        .profile-info span {
+            color: #7B8981;
+            font-size: 11px;
+        }
+
+        /* Content */
+
+        .content {
+            padding: 35px;
+            max-width: 1500px;
+            margin: auto;
+        }
+
+        .welcome-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .welcome-section h1 {
+            font-size: 25px;
+            color: #153D32;
+            margin: 0 0 8px;
+        }
+
+        .welcome-section p {
+            color: #7B8981;
+            font-size: 14px;
+            margin: 0;
+            line-height: 1.8;
+        }
+
+        .primary-action {
+            background: #176B4D;
+            color: white;
+            border-radius: 10px;
+            padding: 12px 20px;
+            font-size: 14px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+
+        .primary-action:hover {
+            background: #153D32;
+            transform: translateY(-2px);
+        }
+
+        /* Demo Notice */
+
+        .demo-notice {
+            background: #FFF8E9;
+            border: 1px solid #F2D9A5;
+            color: #87631F;
+            padding: 13px 16px;
+            border-radius: 10px;
+            font-size: 12px;
+            margin-bottom: 25px;
+            line-height: 1.8;
+        }
+
+        /* Statistics */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #E5EBE7;
+            border-radius: 14px;
+            padding: 22px;
+            transition: 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(21, 61, 50, 0.06);
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .stat-top p {
+            font-size: 13px;
+            color: #7B8981;
+            margin: 0;
+        }
+
+        .stat-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 11px;
+            display: grid;
+            place-items: center;
+            font-size: 21px;
+        }
+
+        .green-icon {
+            background: #EAF4ED;
+        }
+
+        .orange-icon {
+            background: #FFF4E3;
+        }
+
+        .blue-icon {
+            background: #EAF2FA;
+        }
+
+        .red-icon {
+            background: #FCECEC;
+        }
+
+        .stat-card h3 {
+            font-size: 28px;
+            color: #24352E;
+            margin: 0 0 4px;
+        }
+
+        .stat-description {
+            font-size: 12px;
+            color: #7B8981;
+            margin: 0;
+        }
+
+        /* Section Cards */
+
+        .section-card {
+            background: white;
+            border: 1px solid #E5EBE7;
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .section-title h3 {
+            color: #24352E;
+            font-size: 17px;
+            margin: 0 0 5px;
+        }
+
+        .section-title p {
+            color: #7B8981;
+            font-size: 12px;
+            margin: 0;
+        }
+
+        .text-link {
+            color: #176B4D;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .text-link:hover {
+            color: #153D32;
+        }
+
+        /* Donations Table */
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .donation-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        .donation-table th {
+            text-align: right;
+            color: #7B8981;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 14px 12px;
+            background: #F8FAF8;
+        }
+
+        .donation-table td {
+            padding: 17px 12px;
+            border-bottom: 1px solid #EEF1EF;
+            color: #34463D;
+            font-size: 13px;
+        }
+
+        .donation-table tbody tr:hover {
+            background: #FAFCFA;
+        }
+
+        .donation-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .food-name {
+            font-weight: 700;
+            color: #24352E;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status-approved {
+            background: #EAF4ED;
+            color: #218653;
+        }
+
+        .status-pending {
+            background: #FFF4E3;
+            color: #B7791F;
+        }
+
+        .status-rejected {
+            background: #FCECEC;
+            color: #C04444;
+        }
+
+        /* Activities */
+
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+            padding: 16px 0;
+            border-bottom: 1px solid #EEF1EF;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            background: #EAF4ED;
+            color: #176B4D;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+        }
+
+        .activity-text strong {
+            display: block;
+            color: #34463D;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .activity-text span {
+            color: #7B8981;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        /* Footer */
+
+        .footer-note {
+            text-align: center;
+            color: #89958E;
+            font-size: 11px;
+            padding: 15px;
+            line-height: 1.8;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 1100px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .sidebar {
+                width: 220px;
+            }
+
+            .content {
+                padding: 25px;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .dashboard-layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 15px;
+            }
+
+            .brand {
+                margin-bottom: 15px;
+                font-size: 21px;
+            }
+
+            .sidebar-label,
+            .sidebar-bottom {
+                display: none;
+            }
+
+            .sidebar-nav {
+                flex-direction: row;
+                overflow-x: auto;
+                padding-bottom: 5px;
+            }
+
+            .sidebar-nav a {
+                font-size: 12px;
+                padding: 9px 12px;
+            }
+
+            .topbar {
+                min-height: 65px;
+                padding: 12px 18px;
+            }
+
+            .topbar h2 {
+                font-size: 15px;
+            }
+
+            .content {
+                padding: 20px 15px;
+            }
+
+            .welcome-section {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .welcome-section h1 {
+                font-size: 21px;
+            }
+
+            .primary-action {
+                width: 100%;
+            }
+
+            .stats-grid {
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .stat-card h3 {
+                font-size: 23px;
+            }
+
+            .stat-top p {
+                font-size: 11px;
+            }
+
+            .section-card {
+                padding: 17px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-info {
+                display: none;
+            }
+
+            .section-title {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            AI Food <span>Rescue.</span>
+        </div>
+
+        <p class="sidebar-label">القائمة الرئيسية</p>
+
+        <nav class="sidebar-nav">
+
+            <a href="restaurant.html" class="active">
+                <span class="nav-icon">▦</span>
+                لوحة التحكم
+            </a>
+
+            <a href="donations.html">
+                <span class="nav-icon">＋</span>
+                إضافة تبرع
+            </a>
+
+            <a href="tracking.html">
+                <span class="nav-icon">◷</span>
+                متابعة الطلبات
+            </a>
+
+            <a href="index.html">
+                <span class="nav-icon">⌂</span>
+                الصفحة الرئيسية
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="login.html">↪ العودة لتسجيل الدخول</a>
+        </div>
+
+    </aside>
+
+
+    <!-- Main Content -->
+    <main class="main-area">
+
+        <!-- Topbar -->
+        <header class="topbar">
+
+            <h2>لوحة تحكم المطعم</h2>
+
+            <div class="profile">
+
+                <div class="profile-avatar">م</div>
+
+                <div class="profile-info">
+                    <strong>حساب المطعم</strong>
+                    <span>شريك في AI Food Rescue</span>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- Dashboard Content -->
+        <div class="content">
+
+            <!-- Welcome -->
+            <section class="welcome-section">
+
+                <div>
+                    <h1>مرحباً بك في لوحة التحكم 👋</h1>
+
+                    <p>
+                        تابع مساهمات مطعمك، وأدر التبرعات الغذائية،
+                        وساهم في إيصال فائض الطعام إلى مستحقيه.
+                    </p>
+                </div>
+
+                <a href="donations.html" class="primary-action">
+                    <span>＋</span>
+                    إضافة تبرع جديد
+                </a>
+
+            </section>
+
+
+            <!-- Demo Notice -->
+            <div class="demo-notice">
+                <strong>ملاحظة:</strong>
+                البيانات والإحصائيات المعروضة حاليًا تجريبية،
+                وسيتم عرض البيانات الفعلية بعد ربط المنصة بقاعدة البيانات.
+            </div>
+
+
+            <!-- Statistics -->
+            <section class="stats-grid">
+
+                <div class="stat-card">
+
+                    <div class="stat-top">
+                        <p>إجمالي التبرعات</p>
+                        <div class="stat-icon green-icon">♧</div>
+                    </div>
+
+                    <h3>24</h3>
+                    <p class="stat-description">عدد التبرعات المسجلة</p>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <div class="stat-top">
+                        <p>التبرعات المعتمدة</p>
+                        <div class="stat-icon blue-icon">✓</div>
+                    </div>
+
+                    <h3>18</h3>
+                    <p class="stat-description">تمت الموافقة عليها</p>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <div class="stat-top">
+                        <p>قيد المراجعة</p>
+                        <div class="stat-icon orange-icon">◷</div>
+                    </div>
+
+                    <h3>4</h3>
+                    <p class="stat-description">بانتظار مراجعة الإدارة</p>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <div class="stat-top">
+                        <p>التبرعات المرفوضة</p>
+                        <div class="stat-icon red-icon">×</div>
+                    </div>
+
+                    <h3>2</h3>
+                    <p class="stat-description">لم تستوفِ شروط الاعتماد</p>
+
+                </div>
+
+            </section>
+
+
+            <!-- Donations Table -->
+            <section class="section-card">
+
+                <div class="section-title">
+
+                    <div>
+                        <h3>أحدث التبرعات</h3>
+                        <p>نظرة عامة على آخر التبرعات التي سجلها المطعم</p>
+                    </div>
+
+                    <a href="donations.html" class="text-link">
+                        إدارة التبرعات ←
+                    </a>
+
+                </div>
+
+
+                <div class="table-container">
+
+                    <table class="donation-table">
+
+                        <thead>
+                            <tr>
+                                <th>اسم التبرع</th>
+                                <th>الكمية</th>
+                                <th>تاريخ الإضافة</th>
+                                <th>حالة التبرع</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr>
+                                <td class="food-name">وجبات غذائية جاهزة</td>
+                                <td>20 وجبة</td>
+                                <td>02 ديسمبر 2026</td>
+                                <td>
+                                    <span class="status status-approved">
+                                        معتمد
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td class="food-name">مخبوزات طازجة</td>
+                                <td>15 قطعة</td>
+                                <td>01 ديسمبر 2026</td>
+                                <td>
+                                    <span class="status status-pending">
+                                        قيد المراجعة
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td class="food-name">خضروات وفواكه</td>
+                                <td>10 كجم</td>
+                                <td>30 نوفمبر 2026</td>
+                                <td>
+                                    <span class="status status-approved">
+                                        معتمد
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td class="food-name">وجبات يومية</td>
+                                <td>12 وجبة</td>
+                                <td>28 نوفمبر 2026</td>
+                                <td>
+                                    <span class="status status-rejected">
+                                        مرفوض
+                                    </span>
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- Recent Activities -->
+            <section class="section-card">
+
+                <div class="section-title">
+
+                    <div>
+                        <h3>آخر المستجدات</h3>
+                        <p>أحدث التحديثات المتعلقة بنشاط المطعم</p>
+                    </div>
+
+                </div>
+
+
+                <div class="activity-list">
+
+                    <div class="activity-item">
+
+                        <div class="activity-icon">✓</div>
+
+                        <div class="activity-text">
+                            <strong>تم اعتماد أحد التبرعات الغذائية</strong>
+                            <span>
+                                تم اعتماد تبرع الوجبات الغذائية الجاهزة
+                            </span>
+                        </div>
+
+                    </div>
+
+
+                    <div class="activity-item">
+
+                        <div class="activity-icon">◷</div>
+
+                        <div class="activity-text">
+                            <strong>تبرع جديد بانتظار المراجعة</strong>
+                            <span>
+                                تم إرسال تبرع المخبوزات إلى إدارة المنصة
+                            </span>
+                        </div>
+
+                    </div>
+
+
+                    <div class="activity-item">
+
+                        <div class="activity-icon">＋</div>
+
+                        <div class="activity-text">
+                            <strong>تم تسجيل تبرع جديد</strong>
+                            <span>
+                                أُضيف تبرع جديد إلى قائمة التبرعات
+                            </span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- Footer -->
+            <p class="footer-note">
+                AI Food Rescue © 2026
+                — معاً للحد من هدر الغذاء وتعزيز التكافل المجتمعي.
+            </p>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>
