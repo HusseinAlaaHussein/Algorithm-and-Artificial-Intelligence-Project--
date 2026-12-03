@@ -1,304 +1,87 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="AI Food Rescue - منصة ذكية لربط المطاعم بالجمعيات الخيرية لتقليل هدر الطعام ومساعدة المحتاجين.">
-    <title>AI Food Rescue | أنقذ الطعام واصنع فرقًا</title>
 
-    <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="../css/responsive.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6ef">
+  <meta name="description" content="زاد منصة عربية لإنقاذ فائض الطعام وربطه بالجمعيات القريبة">
+  <title>زاد | الطعام يصل لمن يحتاجه</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/script.js" defer></script>
 </head>
 
 <body>
-
-    <!-- Navbar -->
-    <header class="navbar">
-        <div class="container navbar-content">
-            <a href="index.html" class="logo">
-                <span class="logo-icon">🌱</span>
-                <span>AI Food Rescue</span>
-            </a>
-
-            <nav class="nav-links">
-                <a href="#home" class="active">الرئيسية</a>
-                <a href="#about">عن المشروع</a>
-                <a href="#how-it-works">كيف نعمل؟</a>
-                <a href="#features">المميزات</a>
-            </nav>
-
-            <div class="nav-actions">
-                <a href="login.html" class="btn btn-outline">تسجيل الدخول</a>
-                <a href="register.html" class="btn btn-primary">إنشاء حساب</a>
-            </div>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <header class="site-header"><a class="brand" href="#" aria-label="زاد"><span
+        class="brand-mark">ز</span><span><b>زاد</b><small>لإنقاذ الطعام</small></span></a>
+    <div class="header-note"><span class="pulse"></span> حسابات مستقلة · قاعدة بيانات آمنة</div>
+  </header>
+  <main id="app" class="app-wrap">
+    <section id="welcome" class="welcome">
+      <div class="welcome-copy"><span class="kicker"><i>✳</i> خيرك يوصل أبعد</span>
+        <h1>الطعام الفائض<br><em>فرصة لعمل خير.</em></h1>
+        <p>مكان واحد يجمع المطاعم والجمعيات — من أول تبرع، إلى لحظة وصول الوجبة.</p>
+        <div class="welcome-proof"><span class="proof-icon">♡</span><span><b>كل تبرع يحدث فرقًا</b><small>اختر مساحتك
+              وابدأ المشاركة</small></span><span class="proof-arrow">←</span></div>
+      </div>
+      <div class="role-area">
+        <div class="role-intro"><span>أهلًا بك في زاد</span>
+          <h2>كيف ستشارك اليوم؟</h2>
+          <p>اختر نوع حسابك لفتح المساحة المناسبة لك.</p>
         </div>
-    </header>
-
-    <main>
-
-        <!-- Hero -->
-        <section class="hero section" id="home">
-            <div class="container hero-content">
-
-                <div class="hero-text">
-                    <span class="hero-badge">🌍 معًا لمستقبل بلا هدر</span>
-
-                    <h1>
-                        أنقذ الطعام اليوم،
-                        <span>وغيّر حياة الآخرين</span>
-                    </h1>
-
-                    <p>
-                        منصة AI Food Rescue تربط المطاعم بالجمعيات الخيرية
-                        لتسهيل التبرع بالطعام الفائض وتوصيله لمن يحتاجه،
-                        بهدف تقليل الهدر وصناعة مجتمع أفضل.
-                    </p>
-
-                    <div class="hero-actions">
-                        <a href="register.html" class="btn btn-primary">
-                            ابدأ الآن
-                        </a>
-
-                        <a href="#how-it-works" class="btn btn-outline">
-                            اكتشف كيف نعمل
-                        </a>
-                    </div>
-
-                    <div class="hero-note">
-                        <span>✓</span>
-                        <span>خطوات سهلة - تواصل أسرع - أثر أكبر</span>
-                    </div>
-                </div>
-
-                <div class="hero-image">
-                    <div class="hero-visual">
-                        <div class="hero-emoji">🥗</div>
-                        <div class="floating-card floating-card-top">
-                            <span>🍽️</span>
-                            <div>
-                                <strong>طعام فائض</strong>
-                                <small>فرصة لإنقاذ الطعام</small>
-                            </div>
-                        </div>
-
-                        <div class="floating-card floating-card-bottom">
-                            <span>❤️</span>
-                            <div>
-                                <strong>تبرع مؤثر</strong>
-                                <small>ساعد في إطعام الآخرين</small>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </section>
-
-        <!-- About -->
-        <section class="section about-section" id="about">
-            <div class="container">
-                <div class="section-heading">
-                    <span class="section-subtitle">من نحن؟</span>
-                    <h2>عن مشروع AI Food Rescue</h2>
-                    <p>
-                        نستخدم التكنولوجيا لتقليل هدر الطعام وتحويل الفائض
-                        إلى فرصة حقيقية لمساعدة الآخرين.
-                    </p>
-                </div>
-
-                <div class="about-content">
-                    <div class="about-card card">
-                        <div class="card-icon">🎯</div>
-                        <h3>هدفنا</h3>
-                        <p>
-                            تسهيل عملية التبرع بالطعام الفائض وربط الجهات
-                            المتبرعة بالجمعيات الخيرية بطريقة منظمة.
-                        </p>
-                    </div>
-
-                    <div class="about-card card">
-                        <div class="card-icon">🌱</div>
-                        <h3>رؤيتنا</h3>
-                        <p>
-                            بناء مجتمع أكثر وعيًا واستدامة، وتقليل كمية
-                            الطعام الصالح للاستخدام التي يتم التخلص منها.
-                        </p>
-                    </div>
-
-                    <div class="about-card card">
-                        <div class="card-icon">🤝</div>
-                        <h3>رسالتنا</h3>
-                        <p>
-                            جعل التبرع بالطعام أسهل وأسرع، وتعزيز التعاون
-                            بين المطاعم والجمعيات الخيرية.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- How it works -->
-        <section class="section how-section" id="how-it-works">
-            <div class="container">
-                <div class="section-heading">
-                    <span class="section-subtitle">خطوات بسيطة</span>
-                    <h2>كيف تعمل المنصة؟</h2>
-                    <p>
-                        ثلاث خطوات بسيطة لتحويل الطعام الفائض إلى مساعدة حقيقية.
-                    </p>
-                </div>
-
-                <div class="steps-grid">
-
-                    <div class="step-card card">
-                        <div class="step-number">01</div>
-                        <div class="card-icon">🏪</div>
-                        <h3>إضافة التبرع</h3>
-                        <p>
-                            يقوم المطعم بإضافة الطعام الفائض مع تحديد
-                            الكمية والنوع وموعد الاستلام.
-                        </p>
-                    </div>
-
-                    <div class="step-card card">
-                        <div class="step-number">02</div>
-                        <div class="card-icon">🔍</div>
-                        <h3>استعراض التبرعات</h3>
-                        <p>
-                            تستعرض الجمعيات الخيرية التبرعات المتاحة
-                            وتختار ما يناسب احتياجاتها.
-                        </p>
-                    </div>
-
-                    <div class="step-card card">
-                        <div class="step-number">03</div>
-                        <div class="card-icon">🚚</div>
-                        <h3>استلام الطعام</h3>
-                        <p>
-                            يتم تنسيق عملية الاستلام بين المطعم والجمعية
-                            لتوصيل الطعام إلى المستفيدين.
-                        </p>
-                    </div>
-
-                </div>
-            </div>
-        </section>
-
-        <!-- Features -->
-        <section class="section features-section" id="features">
-            <div class="container">
-                <div class="section-heading">
-                    <span class="section-subtitle">لماذا منصتنا؟</span>
-                    <h2>مميزات AI Food Rescue</h2>
-                    <p>
-                        أدوات تساعد على تنظيم التبرعات وتحسين تجربة المستخدم.
-                    </p>
-                </div>
-
-                <div class="features-grid">
-
-                    <div class="feature-card card">
-                        <div class="card-icon">⚡</div>
-                        <h3>سهولة الاستخدام</h3>
-                        <p>
-                            واجهة بسيطة تساعد المستخدم على تنفيذ المهام
-                            بسرعة وبدون خطوات معقدة.
-                        </p>
-                    </div>
-
-                    <div class="feature-card card">
-                        <div class="card-icon">🤖</div>
-                        <h3>تقنيات ذكية</h3>
-                        <p>
-                            الاستفادة من تقنيات الذكاء الاصطناعي لدعم
-                            تحسين تنظيم عمليات إنقاذ الطعام.
-                        </p>
-                    </div>
-
-                    <div class="feature-card card">
-                        <div class="card-icon">📍</div>
-                        <h3>تنظيم التبرعات</h3>
-                        <p>
-                            عرض التبرعات المتاحة ومعلوماتها لمساعدة
-                            الجمعيات على اختيار المناسب.
-                        </p>
-                    </div>
-
-                    <div class="feature-card card">
-                        <div class="card-icon">📊</div>
-                        <h3>متابعة النشاط</h3>
-                        <p>
-                            متابعة التبرعات والطلبات من خلال لوحات
-                            تحكم مخصصة لكل نوع من المستخدمين.
-                        </p>
-                    </div>
-
-                </div>
-            </div>
-        </section>
-
-        <!-- CTA -->
-        <section class="section cta-section">
-            <div class="container">
-                <div class="cta-content">
-                    <h2>كن جزءًا من التغيير</h2>
-                    <p>
-                        ساهم معنا في تقليل هدر الطعام ومساعدة من يحتاجون إليه.
-                        كل تبرع يمكن أن يصنع فرقًا.
-                    </p>
-
-                    <a href="register.html" class="btn btn-primary">
-                        أنشئ حسابك الآن
-                    </a>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="container footer-content">
-
-            <div class="footer-brand">
-                <a href="index.html" class="logo">
-                    <span class="logo-icon">🌱</span>
-                    <span>AI Food Rescue</span>
-                </a>
-
-                <p>
-                    معًا نقلل هدر الطعام ونصنع أثرًا إيجابيًا في المجتمع.
-                </p>
-            </div>
-
-            <div class="footer-links">
-                <h3>روابط سريعة</h3>
-                <a href="#home">الرئيسية</a>
-                <a href="#about">عن المشروع</a>
-                <a href="#how-it-works">كيف نعمل؟</a>
-                <a href="#features">المميزات</a>
-            </div>
-
-            <div class="footer-links">
-                <h3>حسابك</h3>
-                <a href="login.html">تسجيل الدخول</a>
-                <a href="register.html">إنشاء حساب</a>
-            </div>
-
+        <div class="role-grid">
+          <button class="role-card" data-role="restaurant"><span class="role-icon restaurant-icon">♨</span><span
+              class="role-text"><b>أنا مطعم</b><small>أشارك الطعام الفائض بسهولة</small></span><span
+              class="role-arrow">←</span></button>
+          <button class="role-card" data-role="charity"><span class="role-icon charity-icon">♡</span><span
+              class="role-text"><b>أنا جمعية</b><small>أجد تبرعات قريبة وأطلبها</small></span><span
+              class="role-arrow">←</span></button>
+          <button class="role-card admin-role" data-role="admin"><span class="role-icon admin-icon">▦</span><span
+              class="role-text"><b>إدارة المنصة</b><small>أراجع الطلبات وأتابع الأثر</small></span><span
+              class="role-arrow">←</span></button>
         </div>
-
-        <div class="footer-bottom">
-            <p>
-                © 2026 AI Food Rescue. جميع الحقوق محفوظة.
-            </p>
-        </div>
-    </footer>
-
-    <script src="../js/app.js"></script>
-
+        <div class="demo-caption"><span>✦</span> دخول تجريبي مباشر — بدون كلمة مرور</div>
+      </div>
+    </section>
+    <section id="dashboard" class="dashboard hidden"></section>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <dialog id="donation-dialog" class="modal">
+    <form id="donation-form">
+      <div class="modal-head">
+        <div><span class="kicker">مساهمة جديدة</span>
+          <h2>أضف تبرعًا بالطعام</h2>
+        </div><button class="close-button" type="button" data-close>×</button>
+      </div>
+      <p class="muted modal-copy">شارك فائض اليوم مع جمعية قريبة. سيظهر التبرع بعد مراجعة الإدارة.</p>
+      <div class="form-grid"><label class="field full">اسم الطعام<input name="title" required maxlength="70"
+            placeholder="مثال: وجبات دجاج وأرز"></label><label class="field">نوع الطعام<select name="category">
+            <option>وجبات جاهزة</option>
+            <option>مخبوزات</option>
+            <option>خضروات وفاكهة</option>
+            <option>معلبات ومواد جافة</option>
+          </select></label><label class="field">الكمية<input name="quantity" type="number" min="1" max="10000" required
+            placeholder="30"></label><label class="field">وحدة القياس<select name="unit">
+            <option>وجبة</option>
+            <option>صندوق</option>
+            <option>كيلو</option>
+            <option>قطعة</option>
+          </select></label><label class="field">آخر موعد للاستلام<input name="expiry" type="datetime-local"
+            required></label><label class="field">فترة الاستلام<select name="pickup">
+            <option>خلال ساعتين من قبول التبرع</option>
+            <option>غدًا · ١٠:٠٠ ص–١٢:٠٠ ظ</option>
+            <option>غدًا · ١٢:٠٠ ظ–٢:٠٠ م</option>
+          </select></label><label class="field full">مكان الاستلام<input name="address" required maxlength="100"
+            placeholder="المنطقة أو عنوان المطعم"></label><label class="field full">تفاصيل إضافية<textarea name="notes"
+            rows="2" maxlength="180" placeholder="مكونات، طريقة الحفظ أو تعليمات الاستلام"></textarea></label></div>
+      <div class="modal-actions"><button class="btn btn-quiet" type="button" data-close>إلغاء</button><button
+          class="btn btn-primary">إرسال للمراجعة <span>←</span></button></div>
+    </form>
+  </dialog>
+  <dialog id="details-dialog" class="modal details-modal"></dialog>
 </body>
+
 </html>
