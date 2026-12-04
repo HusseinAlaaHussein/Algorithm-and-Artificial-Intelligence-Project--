@@ -204,6 +204,633 @@
     ],
   };
   const byId = (id) => document.getElementById(id);
+  let sortingModule = null;
+  let sortingUnavailableNotified = false;
+  let binarySearchModule = null;
+  let binarySearchUnavailableNotified = false;
+  let shortestPathModule = null;
+  let googleMapsLoading = null;
+  const sortingModuleReady =
+    typeof window.createSortingModule === "function"
+      ? window
+          .createSortingModule({
+            print: (message) => console.log(message),
+            printErr: (message) => console.error(message),
+          })
+          .then((module) => {
+            sortingModule = module;
+            return module;
+          })
+          .catch((error) => {
+            console.error("C++ sorting module could not be loaded.", error);
+            return null;
+          })
+      : Promise.resolve(null);
+  const binarySearchModuleReady =
+    typeof window.createBinarySearchModule === "function"
+      ? window
+          .createBinarySearchModule({
+            print: (message) => console.log(message),
+            printErr: (message) => console.error(message),
+          })
+          .then((module) => {
+            binarySearchModule = module;
+            return module;
+          })
+          .catch((error) => {
+            console.error(
+              "C++ binary search module could not be loaded.",
+              error,
+            );
+            return null;
+          })
+      : Promise.resolve(null);
+  const shortestPathModuleReady =
+    typeof window.createShortestPathModule === "function"
+      ? window
+          .createShortestPathModule({
+            print: (message) => console.log(message),
+            printErr: (message) => console.error(message),
+          })
+          .then((module) => {
+            shortestPathModule = module;
+            return module;
+          })
+          .catch((error) => {
+            console.error(
+              "C++ shortest path module could not be loaded.",
+              error,
+            );
+            return null;
+          })
+      : Promise.resolve(null);
+
+  // Educational approximation: place coordinates are approximate; road lengths are illustrative.
+  const QENA_ROUTE_GRAPH = {
+    nodes: [
+      { name: "وسط قنا", district: "مركز قنا", lat: 26.17, lng: 32.72722 },
+      { name: "جامعة قنا", district: "مركز قنا", lat: 26.1921, lng: 32.7452 },
+      { name: "دندرة", district: "مركز قنا", lat: 26.169, lng: 32.6571 },
+      { name: "دشنا", district: "مركز دشنا", lat: 26.1191, lng: 32.4631 },
+      { name: "الوقف", district: "مركز الوقف", lat: 26.08657, lng: 32.42265 },
+      { name: "فرشوط", district: "مركز فرشوط", lat: 26.0542, lng: 32.1649 },
+      {
+        name: "نجع حمادي",
+        district: "مركز نجع حمادي",
+        lat: 26.04949,
+        lng: 32.24142,
+      },
+      {
+        name: "أبو تشت",
+        district: "مركز أبو تشت",
+        lat: 26.120393,
+        lng: 32.095431,
+      },
+      { name: "قفط", district: "مركز قفط", lat: 25.99845, lng: 32.818077 },
+      { name: "قوص", district: "مركز قوص", lat: 25.91544, lng: 32.76287 },
+      { name: "نقادة", district: "مركز نقادة", lat: 25.901067, lng: 32.72392 },
+      { name: "قنا الجديدة", district: "مركز قنا", lat: 26.235, lng: 32.74 },
+      { name: "محطة قنا", district: "مركز قنا", lat: 26.16259, lng: 32.72712 },
+      { name: "شارع بورسعيد", district: "مركز قنا", lat: 26.157, lng: 32.729 },
+      {
+        name: "شارع الجمهورية",
+        district: "مركز قنا",
+        lat: 26.1705,
+        lng: 32.724,
+      },
+      {
+        name: "القمانة",
+        district: "مركز نجع حمادي",
+        lat: 26.015821,
+        lng: 32.239945,
+      },
+      {
+        name: "بهجورة",
+        district: "مركز نجع حمادي",
+        lat: 26.0586,
+        lng: 32.210657,
+      },
+      {
+        name: "أولاد نجم بهجورة",
+        district: "مركز نجع حمادي",
+        lat: 26.087009,
+        lng: 32.206299,
+      },
+      {
+        name: "الرزقة",
+        district: "مركز أبو تشت",
+        lat: 26.118747,
+        lng: 32.145906,
+      },
+      {
+        name: "الحلفاية قبلي",
+        district: "مركز الوقف",
+        lat: 26.054866,
+        lng: 32.381552,
+      },
+      {
+        name: "الحلفاية بحري",
+        district: "مركز الوقف",
+        lat: 26.028082,
+        lng: 32.368432,
+      },
+      {
+        name: "الغربي سلامية",
+        district: "مركز نجع حمادي",
+        lat: 26.08271,
+        lng: 32.259176,
+      },
+      { name: "البراهمة", district: "مركز قفط", lat: 26.014308, lng: 32.79766 },
+      { name: "البلاص", district: "مركز قفط", lat: 26.020152, lng: 32.766256 },
+      {
+        name: "الأشراف القبلية",
+        district: "مركز قنا",
+        lat: 26.111221,
+        lng: 32.763106,
+      },
+      {
+        name: "الأشراف الغربية",
+        district: "مركز قنا",
+        lat: 26.095999,
+        lng: 32.768771,
+      },
+      { name: "جراجوس", district: "مركز قوص", lat: 25.871979, lng: 32.755853 },
+      { name: "الحلة", district: "مركز قوص", lat: 25.906946, lng: 32.739429 },
+      {
+        name: "الشعراني",
+        district: "مركز قوص",
+        lat: 25.896328,
+        lng: 32.743424,
+      },
+      { name: "الحراجية", district: "مركز قوص", lat: 25.94639, lng: 32.77611 },
+      { name: "طوخ", district: "مركز نقادة", lat: 25.93408, lng: 32.741013 },
+      {
+        name: "البحري قمولا",
+        district: "مركز نقادة",
+        lat: 25.836798,
+        lng: 32.731985,
+      },
+    ],
+    roads: [
+      [0, 1, 5000],
+      [0, 2, 8500],
+      [0, 8, 25000],
+      [0, 11, 15000],
+      [0, 12, 1400],
+      [12, 13, 1200],
+      [13, 14, 1800],
+      [14, 0, 1500],
+      [2, 3, 22000],
+      [3, 4, 6500],
+      [4, 5, 25000],
+      [5, 6, 8500],
+      [5, 7, 14000],
+      [6, 7, 17000],
+      [8, 9, 12000],
+      [9, 10, 7500],
+      [8, 10, 22000],
+      [3, 6, 24000],
+      [2, 11, 12000],
+      [6, 15, 7500],
+      [6, 16, 4500],
+      [16, 17, 3500],
+      [7, 18, 6500],
+      [4, 19, 5000],
+      [19, 20, 3500],
+      [6, 21, 5000],
+      [8, 22, 4500],
+      [8, 23, 5500],
+      [0, 24, 7000],
+      [0, 25, 8500],
+      [9, 26, 8500],
+      [9, 27, 5500],
+      [9, 28, 6500],
+      [9, 29, 9000],
+      [10, 30, 6500],
+      [10, 31, 13000],
+      [15, 16, 6000],
+      [24, 25, 5000],
+    ],
+  };
+  function qenaLocationSelect(latitudeField, longitudeField) {
+    return (
+      '<label class="qena-location-select">اختر نقطة تعليمية داخل قنا<select data-qena-location-select data-lat-field="' +
+      safe(latitudeField) +
+      '" data-lng-field="' +
+      safe(longitudeField) +
+      '"><option value="">اختر أقرب نقطة…</option>' +
+      Object.entries(
+        QENA_ROUTE_GRAPH.nodes.reduce((groups, node) => {
+          (groups[node.district] ||= []).push(node);
+          return groups;
+        }, {}),
+      )
+        .map(
+          ([district, nodes]) =>
+            '<optgroup label="' +
+            safe(district) +
+            '">' +
+            nodes
+              .map(
+                (node) =>
+                  '<option value="' +
+                  node.lat +
+                  "," +
+                  node.lng +
+                  '">' +
+                  safe(node.name) +
+                  "</option>",
+              )
+              .join("") +
+            "</optgroup>",
+        )
+        .join("") +
+      "</select><small>سيُملأ خط العرض والطول تلقائيًا.</small></label>"
+    );
+  }
+  function bindQenaLocationSelects(root) {
+    root.querySelectorAll("[data-qena-location-select]").forEach((select) => {
+      // The donation dialog lives in static HTML, so its select starts with
+      // only the placeholder. Fill it here; generated forms already have options.
+      if (select.options.length <= 1) {
+        const groups = QENA_ROUTE_GRAPH.nodes.reduce((result, node) => {
+          (result[node.district] ||= []).push(node);
+          return result;
+        }, {});
+        Object.entries(groups).forEach(([district, nodes]) => {
+          const group = document.createElement("optgroup");
+          group.label = district;
+          nodes.forEach((node) => {
+            const option = document.createElement("option");
+            option.value = node.lat + "," + node.lng;
+            option.textContent = node.name;
+            group.appendChild(option);
+          });
+          select.appendChild(group);
+        });
+      }
+      if (select.dataset.bound === "true") return;
+      select.dataset.bound = "true";
+      select.addEventListener("change", () => {
+        if (!select.value) return;
+        const [latitude, longitude] = select.value.split(",");
+        const form = select.closest("form");
+        if (!form) return;
+        form.elements[select.dataset.latField].value = latitude;
+        form.elements[select.dataset.lngField].value = longitude;
+        toast("تم اختيار النقطة وملء الإحداثيات. احفظ الموقع أو أرسل النموذج.");
+      });
+    });
+  }
+  function qenaLocationIndex(value, defaultIndex) {
+    const normalized = String(value || "")
+      .replace(/[أإآ]/g, "ا")
+      .replace(/ة/g, "ه")
+      .replace(/\s+/g, "");
+    const matches = [
+      ["نجعحمادي", 6],
+      ["ابوتشت", 7],
+      ["نقاده", 10],
+      ["دندره", 2],
+      ["الوقف", 4],
+      ["دشنا", 3],
+      ["فرشوط", 5],
+      ["قفط", 8],
+      ["قوص", 9],
+      ["قناالجديده", 11],
+      ["شارعالمحطه", 12],
+      ["بورسعيد", 13],
+      ["الجمهوريه", 14],
+      ["جامعه", 1],
+    ];
+    for (const [name, index] of matches)
+      if (normalized.includes(name)) return index;
+    if (normalized.includes("قنا")) return defaultIndex;
+    return null;
+  }
+  function nearestQenaNode(latitude, longitude) {
+    const lat = Number(latitude);
+    const lng = Number(longitude);
+    if (
+      !Number.isFinite(lat) ||
+      !Number.isFinite(lng) ||
+      lat < -90 ||
+      lat > 90 ||
+      lng < -180 ||
+      lng > 180
+    )
+      return null;
+    const distance = (a, b) => {
+      const rad = (degrees) => (degrees * Math.PI) / 180;
+      const dLat = rad(b.lat - a.lat);
+      const dLng = rad(b.lng - a.lng);
+      const value =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+      return 6371000 * 2 * Math.atan2(Math.sqrt(value), Math.sqrt(1 - value));
+    };
+    const point = { lat, lng };
+    let nearest = -1;
+    let nearestMeters = Infinity;
+    QENA_ROUTE_GRAPH.nodes.forEach((node, index) => {
+      const meters = distance(point, node);
+      if (meters < nearestMeters) {
+        nearestMeters = meters;
+        nearest = index;
+      }
+    });
+    return nearestMeters <= 25000 ? nearest : null;
+  }
+  function captureCurrentLocation(form, latitudeField, longitudeField) {
+    if (!navigator.geolocation)
+      return toast(
+        "المتصفح لا يدعم تحديد الموقع. أدخل الإحداثيات يدويًا من Google Maps.",
+      );
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        form.elements[latitudeField].value = coords.latitude.toFixed(6);
+        form.elements[longitudeField].value = coords.longitude.toFixed(6);
+        toast("تم تحديد الإحداثيات. راجعها وتأكد أن الموقع داخل شبكة قنا.");
+      },
+      () =>
+        toast(
+          "تعذر تحديد الموقع. اسمح للموقع بالوصول للموقع أو أدخل الإحداثيات يدويًا.",
+        ),
+      {
+        enableHighAccuracy: true,
+        timeout: 12000,
+        maximumAge: 30000,
+      },
+    );
+  }
+  function buildRoadMatrix() {
+    const count = QENA_ROUTE_GRAPH.nodes.length;
+    const matrix = new Int32Array(count * count);
+    QENA_ROUTE_GRAPH.roads.forEach(([from, to, meters]) => {
+      matrix[from * count + to] = meters;
+      matrix[to * count + from] = meters;
+    });
+    return matrix;
+  }
+  function findShortestRoute(start, destination) {
+    if (!shortestPathModule) return null;
+    const count = QENA_ROUTE_GRAPH.nodes.length;
+    const roads = buildRoadMatrix();
+    const routeBuffer = new Int32Array(count);
+    const roadsPointer = shortestPathModule._malloc(roads.byteLength);
+    const routePointer = shortestPathModule._malloc(routeBuffer.byteLength);
+    if (!roadsPointer || !routePointer) {
+      if (roadsPointer) shortestPathModule._free(roadsPointer);
+      if (routePointer) shortestPathModule._free(routePointer);
+      throw new Error("Could not allocate route memory.");
+    }
+    try {
+      const roadsOffset = roadsPointer / Int32Array.BYTES_PER_ELEMENT;
+      const routeOffset = routePointer / Int32Array.BYTES_PER_ELEMENT;
+      shortestPathModule.HEAP32.set(roads, roadsOffset);
+      const length = shortestPathModule._findShortestPath(
+        roadsPointer,
+        count,
+        start,
+        destination,
+        routePointer,
+        count,
+      );
+      if (!length) return null;
+      const path = Array.from(
+        shortestPathModule.HEAP32.slice(routeOffset, routeOffset + length),
+      );
+      let distance = 0;
+      for (let i = 1; i < path.length; i++)
+        distance += roads[path[i - 1] * count + path[i]];
+      return { path, distance };
+    } finally {
+      shortestPathModule._free(routePointer);
+      shortestPathModule._free(roadsPointer);
+    }
+  }
+  function googleDirectionsUrl(route, origin, destination) {
+    const places = route.path.map((i) => QENA_ROUTE_GRAPH.nodes[i]);
+    const url = new URL("https://www.google.com/maps/dir/");
+    url.searchParams.set("api", "1");
+    url.searchParams.set("origin", origin.lat + "," + origin.lng);
+    url.searchParams.set(
+      "destination",
+      destination.lat + "," + destination.lng,
+    );
+    if (places.length > 2)
+      url.searchParams.set(
+        "waypoints",
+        places
+          .slice(1, -1)
+          .map((p) => p.lat + "," + p.lng)
+          .join("|"),
+      );
+    return url.toString();
+  }
+  function loadGoogleMaps() {
+    if (window.google && window.google.maps) return Promise.resolve();
+    if (!window.GOOGLE_MAPS_API_KEY)
+      return Promise.reject(
+        new Error("أضف مفتاح Google Maps إلى js/mapsConfig.js."),
+      );
+    if (googleMapsLoading) return googleMapsLoading;
+    googleMapsLoading = new Promise((resolve, reject) => {
+      const callback = "zadGoogleMapsReady";
+      window[callback] = () => {
+        delete window[callback];
+        resolve();
+      };
+      const script = document.createElement("script");
+      script.src =
+        "https://maps.googleapis.com/maps/api/js?key=" +
+        encodeURIComponent(window.GOOGLE_MAPS_API_KEY) +
+        "&callback=" +
+        callback +
+        "&loading=async";
+      script.async = true;
+      script.onerror = () =>
+        reject(new Error("راجع تفعيل Maps JavaScript API وتقييد المفتاح."));
+      document.head.appendChild(script);
+    });
+    return googleMapsLoading;
+  }
+  function initializeRouteMaps() {
+    document.querySelectorAll("[data-shortest-route]").forEach((panel) => {
+      if (panel.dataset.ready === "true") return;
+      panel.dataset.ready = "true";
+      const route = findShortestRoute(
+        Number(panel.dataset.routeStart),
+        Number(panel.dataset.routeEnd),
+      );
+      if (!route) {
+        panel.innerHTML =
+          '<div class="route-message" role="status">تعذر حساب المسار. شغّل build-shortest-path-wasm.bat أولًا.</div>';
+        return;
+      }
+      const places = route.path.map((i) => QENA_ROUTE_GRAPH.nodes[i]);
+      const origin = {
+        lat: Number(panel.dataset.originLat),
+        lng: Number(panel.dataset.originLng),
+      };
+      const destination = {
+        lat: Number(panel.dataset.destinationLat),
+        lng: Number(panel.dataset.destinationLng),
+      };
+      const mapId = panel.dataset.mapId;
+      const distanceKm = new Intl.NumberFormat("ar-EG", {
+        maximumFractionDigits: 1,
+      }).format(route.distance / 1000);
+      const stations = places.map((place) => safe(place.name)).join(" ← ");
+      panel.innerHTML =
+        '<div class="route-head"><div><strong>أقصر مسار محسوب بـ Dijkstra</strong><small>' +
+        safe(places[0].name) +
+        " إلى " +
+        safe(places[places.length - 1].name) +
+        '</small></div><span class="route-distance">' +
+        distanceKm +
+        " كم</span></div>" +
+        '<div class="route-stations"><b>محطات المسار:</b> ' +
+        stations +
+        "</div>" +
+        '<div class="route-map" id="' +
+        safe(mapId) +
+        '" role="img" aria-label="خريطة أقصر طريق تعليمي في قنا"></div>' +
+        '<div class="route-note">شبكة تعليمية مبسطة داخل قنا؛ المسافة تقريبية وليست توجيهًا ملاحيًا لحظيًا. إذا كان المدخل «قنا» فقط تُستخدم نقطة تمثيلية.</div>' +
+        '<a class="route-google-link" href="' +
+        safe(googleDirectionsUrl(route, origin, destination)) +
+        '" target="_blank" rel="noopener noreferrer">افتح مواقع الاستلام والجمعية على Google Maps ↗</a>';
+      const mapElement = byId(mapId);
+      loadGoogleMaps()
+        .then(() => {
+          const map = new window.google.maps.Map(mapElement, {
+            center: origin,
+            zoom: 11,
+            mapTypeControl: false,
+            streetViewControl: false,
+            fullscreenControl: true,
+          });
+          const points = [
+            origin,
+            ...places.map((place) => ({ lat: place.lat, lng: place.lng })),
+            destination,
+          ];
+          new window.google.maps.Polyline({
+            path: points,
+            geodesic: true,
+            strokeColor: "#18845d",
+            strokeOpacity: 0.95,
+            strokeWeight: 5,
+            map,
+          });
+          const bounds = new window.google.maps.LatLngBounds();
+          places.forEach((place, index) => {
+            const position = { lat: place.lat, lng: place.lng };
+            bounds.extend(position);
+            new window.google.maps.Marker({
+              position,
+              map,
+              title: place.name,
+              label: { text: String(index + 1), color: "#ffffff" },
+            });
+          });
+          [
+            { point: origin, title: "موقع استلام التبرع", label: "م" },
+            { point: destination, title: "موقع الجمعية", label: "ج" },
+          ].forEach(({ point, title, label }) => {
+            bounds.extend(point);
+            new window.google.maps.Marker({
+              position: point,
+              map,
+              title,
+              label: { text: label, color: "#ffffff" },
+            });
+          });
+          map.fitBounds(bounds, 36);
+        })
+        .catch((error) => {
+          console.warn("Google map unavailable:", error.message);
+          mapElement.classList.add("route-map-unavailable");
+          mapElement.innerHTML =
+            "<div><b>المسار حُسب بالخوارزمية</b><br>أضف المفتاح في <code>js/mapsConfig.js</code> وفعّل Maps JavaScript API.</div>";
+        });
+    });
+  }
+
+  function sortDonationsWithCpp(donations, sortMode) {
+    if (!donations.length) return [];
+    if (!sortingModule) {
+      if (!sortingUnavailableNotified) {
+        toast(
+          "خوارزمية الترتيب C++ غير جاهزة. شغّل build-sorting-wasm.bat أولًا.",
+        );
+        sortingUnavailableNotified = true;
+      }
+      return donations;
+    }
+
+    const records = new Float64Array(donations.length * 4);
+    const unitCodes = new Map();
+    donations.forEach((donation, index) => {
+      if (!unitCodes.has(donation.unit))
+        unitCodes.set(donation.unit, unitCodes.size + 1);
+      records[index * 4] = index;
+      records[index * 4 + 1] = Number(donation.quantity) || 0;
+      records[index * 4 + 2] = unitCodes.get(donation.unit);
+      records[index * 4 + 3] = Date.parse(donation.expiry) || 0;
+    });
+
+    const pointer = sortingModule._malloc(records.byteLength);
+    if (!pointer) throw new Error("Could not allocate WebAssembly memory.");
+    try {
+      const offset = pointer / Float64Array.BYTES_PER_ELEMENT;
+      sortingModule.HEAPF64.set(records, offset);
+      sortingModule._sortDonationsForWeb(
+        pointer,
+        donations.length,
+        sortMode === "expiry" ? 0 : 1,
+      );
+      return Array.from({ length: donations.length }, (_, index) => {
+        const originalIndex = sortingModule.HEAPF64[offset + index * 4];
+        return donations[originalIndex];
+      }).filter(Boolean);
+    } finally {
+      sortingModule._free(pointer);
+    }
+  }
+  function findDonationByIdWithCpp(donations, targetId) {
+    if (!binarySearchModule) {
+      if (!binarySearchUnavailableNotified) {
+        toast(
+          "خوارزمية البحث الثنائي غير جاهزة. شغّل build-binary-search-wasm.bat أولًا.",
+        );
+        binarySearchUnavailableNotified = true;
+      }
+      return [];
+    }
+
+    const sorted = donations
+      .map((donation) => ({ donation, id: publicDonationNumber(donation) }))
+      .filter((item) => Number.isInteger(item.id) && item.id >= 0)
+      .sort((first, second) => first.id - second.id);
+    if (!sorted.length) return [];
+
+    const ids = new Int32Array(sorted.map((item) => item.id));
+    const pointer = binarySearchModule._malloc(ids.byteLength);
+    if (!pointer) throw new Error("Could not allocate WebAssembly memory.");
+    try {
+      const offset = pointer / Int32Array.BYTES_PER_ELEMENT;
+      binarySearchModule.HEAP32.set(ids, offset);
+      const foundIndex = binarySearchModule._binarySearchDonationId(
+        pointer,
+        ids.length,
+        targetId,
+      );
+      return foundIndex < 0 ? [] : [sorted[foundIndex].donation];
+    } finally {
+      binarySearchModule._free(pointer);
+    }
+  }
   const safe = (value) =>
     String(value == null ? "" : value).replace(
       /[&<>"']/g,
@@ -337,6 +964,14 @@
             : "admin-demo",
       name: name,
       organization: sample,
+      ...(role === "charity"
+        ? {
+            region: "قنا",
+            address: "موقع تجريبي عند جامعة قنا",
+            latitude: 26.1921,
+            longitude: 32.7452,
+          }
+        : {}),
       demo: true,
     };
     localStorage.setItem(KEY + ":session", JSON.stringify(user));
@@ -376,7 +1011,12 @@
       (authMode === "signup" ? "new-password" : "current-password") +
       '" minlength="8" required placeholder="٨ أحرف على الأقل"></label>' +
       (authMode === "signup" && !isAdmin
-        ? '<label>اسم المطعم أو الجمعية<input name="organization" required maxlength="100" placeholder="الاسم الذي سيظهر للمستخدمين"></label><label>المنطقة<input name="region" maxlength="100" placeholder="القاهرة، مصر"></label>'
+        ? '<label>اسم المطعم أو الجمعية<input name="organization" required maxlength="100" placeholder="الاسم الذي سيظهر للمستخدمين"></label><label>المنطقة<input name="region" maxlength="100" placeholder="قنا، مصر"></label>' +
+          (authRole === "charity"
+            ? '<label>عنوان الجمعية<input name="address" required maxlength="160" placeholder="الشارع والمنطقة، قنا"></label><div class="location-capture"><strong>حدد موقع الجمعية</strong><p>اختر نقطة من شبكة قنا لتملأ الإحداثيات تلقائيًا، أو استخدم موقع الجهاز.</p>' +
+              qenaLocationSelect("latitude", "longitude") +
+              '<div class="location-grid"><label>خط العرض<input name="latitude" type="number" step="any" min="-90" max="90" required placeholder="26.17"></label><label>خط الطول<input name="longitude" type="number" step="any" min="-180" max="180" required placeholder="32.72722"></label></div><button class="btn btn-quiet btn-sm" type="button" data-geolocate data-lat-field="latitude" data-lng-field="longitude">استخدم موقعي الحالي</button></div>'
+            : "")
         : "") +
       '<button class="btn btn-primary auth-submit" type="submit">' +
       (authMode === "signup" ? "إنشاء الحساب" : "تسجيل الدخول") +
@@ -401,7 +1041,20 @@
     byId("welcome")
       .querySelector("[data-demo]")
       .addEventListener("click", () => demoEnter(authRole));
-    byId("auth-form").addEventListener("submit", submitAuth);
+    const authForm = byId("auth-form");
+    bindQenaLocationSelects(authForm);
+    authForm.addEventListener("submit", submitAuth);
+    authForm
+      .querySelectorAll("[data-geolocate]")
+      .forEach((button) =>
+        button.addEventListener("click", () =>
+          captureCurrentLocation(
+            authForm,
+            button.dataset.latField,
+            button.dataset.lngField,
+          ),
+        ),
+      );
   }
   async function submitAuth(event) {
     event.preventDefault();
@@ -436,6 +1089,25 @@
         .single();
       if (error)
         return toast("تعذر إنشاء ملف الحساب تلقائيًا: " + authMessage(error));
+      if (authRole === "charity") {
+        const { data: updatedProfile, error: locationError } =
+          await supabaseClient
+            .from("profiles")
+            .update({
+              address: String(form.get("address") || "").trim(),
+              latitude: Number(form.get("latitude")),
+              longitude: Number(form.get("longitude")),
+            })
+            .eq("id", data.id)
+            .select("*")
+            .single();
+        if (locationError)
+          return toast(
+            "تم إنشاء الحساب لكن تعذر حفظ موقع الجمعية: " +
+              authMessage(locationError),
+          );
+        return activateProfile(updatedProfile);
+      }
       return activateProfile(data);
     }
     result = await supabaseClient.auth.signInWithPassword({ email, password });
@@ -470,6 +1142,10 @@
       return "هذا الحساب لم يُفعّل بعد. تواصل مع مسؤول المشروع ليفعّله من لوحة Supabase.";
     if (message.includes("invalid email"))
       return "صيغة البريد الإلكتروني غير صحيحة. راجع البريد وحاول مرة أخرى.";
+    if (message.includes("permission denied") && message.includes("profiles"))
+      return "لم تُضبط صلاحية حفظ موقع الجمعية في Supabase بعد. افتح SQL Editor وشغّل مرة واحدة ملف database/location_fields.sql الموجود في المشروع.";
+    if (message.includes("permission denied") && message.includes("donations"))
+      return "لم تُضبط صلاحية تصحيح موقع التبرع في Supabase بعد. افتح SQL Editor وشغّل مرة واحدة ملف database/location_fields.sql الموجود في المشروع.";
     return error.message || "تعذر إكمال العملية. حاول مرة أخرى.";
   }
   async function activateProfile(profile) {
@@ -479,6 +1155,9 @@
       name: profile.name,
       organization: profile.organization_name,
       region: profile.region,
+      address: profile.address || "",
+      latitude: profile.latitude,
+      longitude: profile.longitude,
       demo: false,
     };
     localStorage.removeItem(KEY + ":session");
@@ -509,6 +1188,8 @@
       restaurantId: d.restaurant_user_id,
       restaurant: d.restaurant_name,
       expiry: d.expires_at,
+      pickupLatitude: d.pickup_latitude,
+      pickupLongitude: d.pickup_longitude,
     }));
     db.requests = requestsResult.data.map((r) => ({
       ...r,
@@ -532,13 +1213,18 @@
     if (user.role === "admin") {
       const { data: profiles, error } = await supabaseClient
         .from("profiles")
-        .select("id,role,organization_name,region,verified")
+        .select(
+          "id,role,organization_name,region,address,latitude,longitude,verified",
+        )
         .eq("role", "charity");
       if (!error)
         db.charities = profiles.map((p) => ({
           id: p.id,
           name: p.organization_name,
           region: p.region,
+          address: p.address,
+          latitude: p.latitude,
+          longitude: p.longitude,
           verified: p.verified,
           requests: db.requests.filter((r) => r.charityId === p.id).length,
         }));
@@ -548,6 +1234,9 @@
           id: user.id,
           name: user.organization,
           region: user.region,
+          address: user.address,
+          latitude: user.latitude,
+          longitude: user.longitude,
           verified: true,
           requests: db.requests.length,
         },
@@ -674,9 +1363,15 @@
       ? user.role === "charity"
         ? requested
           ? '<button class="btn btn-quiet btn-sm" disabled>تم إرسال الطلب</button>'
-          : '<button class="btn btn-primary btn-sm" data-request="' +
-            safe(d.id) +
-            '">طلب الاستلام</button>'
+          : d.status === "available"
+            ? '<button class="btn btn-primary btn-sm" data-request="' +
+              safe(d.id) +
+              '">طلب الاستلام</button>'
+            : '<button class="btn btn-quiet btn-sm" disabled>' +
+              (d.status === "reserved"
+                ? "تم طلبها بالفعل"
+                : "غير متاحة للاستلام") +
+              "</button>"
         : '<button class="btn btn-quiet btn-sm" data-details="' +
           safe(d.id) +
           '">التفاصيل ←</button>'
@@ -780,6 +1475,31 @@
   }
   function restaurantDonations() {
     const mine = db.donations.filter((d) => d.restaurantId === user.id);
+    const needsLocation = mine.filter(
+      (d) => nearestQenaNode(d.pickupLatitude, d.pickupLongitude) === null,
+    );
+    const locationEditor = needsLocation.length
+      ? '<section class="location-fix-list"><h3>تصحيح مواقع التبرعات</h3><p>اختر نقطة داخل شبكة قنا للتبرع الذي لا يظهر مساره أو تقع إحداثياته خارج قنا.</p>' +
+        needsLocation
+          .map(
+            (d) =>
+              '<form class="location-capture" data-donation-location-form data-donation-id="' +
+              safe(d.id) +
+              '"><strong>' +
+              safe(d.title) +
+              " · " +
+              safe(d.id) +
+              "</strong>" +
+              qenaLocationSelect("pickup_latitude", "pickup_longitude") +
+              '<input type="hidden" name="pickup_latitude" value="' +
+              safe(d.pickupLatitude == null ? "" : d.pickupLatitude) +
+              '"><input type="hidden" name="pickup_longitude" value="' +
+              safe(d.pickupLongitude == null ? "" : d.pickupLongitude) +
+              '"><button class="btn btn-primary btn-sm" type="submit">حفظ موقع الاستلام</button></form>',
+          )
+          .join("") +
+        "</section>"
+      : "";
     return (
       heading(
         "إدارة الفائض",
@@ -795,6 +1515,7 @@
           '</b>. سيظهر للجمعيات بعد موافقة الإدارة.<button class="notice-dismiss" data-dismiss-donation-notice aria-label="إخفاء">×</button></div>'
         : "") +
       '<div class="notice"><strong>كيف تعمل؟</strong> أرسل التبرع للمراجعة، وبعد موافقة الإدارة سيظهر للجمعيات القريبة.</div>' +
+      locationEditor +
       foodGrid(mine, false)
     );
   }
@@ -860,18 +1581,18 @@
     const normalizedQuery = westernDigits(query);
     const validNumber = /^\d+$/.test(normalizedQuery);
     const searchNumber = query && validNumber ? Number(normalizedQuery) : null;
-    const list = db.donations
-      .filter(
-        (d) =>
-          d.status === "available" &&
-          (category === "الكل" || d.category === category) &&
-          (!query || (validNumber && publicDonationNumber(d) === searchNumber)),
-      )
-      .sort((a, b) =>
-        ordering === "quantity"
-          ? b.quantity - a.quantity
-          : new Date(a.expiry) - new Date(b.expiry),
-      );
+    const filteredDonations = !query
+      ? db.donations.filter(
+          (d) =>
+            d.status === "available" &&
+            (category === "الكل" || d.category === category),
+        )
+      : validNumber &&
+          Number.isSafeInteger(searchNumber) &&
+          searchNumber <= 2147483647
+        ? findDonationByIdWithCpp(db.donations, searchNumber)
+        : [];
+    const list = sortDonationsWithCpp(filteredDonations, ordering);
     return (
       heading(
         "اختَر ما يناسب احتياجك",
@@ -882,9 +1603,9 @@
       safe(searchText) +
       '" placeholder="اكتب رقم التبرع" aria-label="البحث برقم التبرع"></label><select id="order-by" class="select-small" aria-label="ترتيب النتائج"><option value="expiry" ' +
       (ordering === "expiry" ? "selected" : "") +
-      '>الأقرب انتهاءً (وقت أقل)</option><option value="quantity" ' +
+      '>الأقرب انتهاءً (افتراضي)</option><option value="quantity" ' +
       (ordering === "quantity" ? "selected" : "") +
-      '>العدد الأكبر</option></select></div><small class="sort-hint">اكتب الرقم التسلسلي الظاهر على بطاقة التبرع للعثور عليه. البحث يطابق الرقم كاملًا، وتُقبل الأرقام العربية والإنجليزية.</small><div class="filter-row">' +
+      '>الكمية الأكبر حسب الوحدة</option></select></div><small class="sort-hint">الترتيب يبدأ تلقائيًا بالأقرب انتهاءً؛ ويمكن تغييره للكمية الأكبر حسب الوحدة. البحث برقم التبرع فقط.</small><div class="filter-row">' +
       ["الكل", "وجبات جاهزة", "مخبوزات", "خضروات وفاكهة", "معلبات ومواد جافة"]
         .map(
           (c) =>
@@ -899,7 +1620,7 @@
         .join("") +
       "</div>" +
       foodGrid(list, true) +
-      '<p class="stat-foot">ترتيب وفلترة تجريبيان داخل المتصفح — نقطة جاهزة للربط بخوارزمية C++ عبر WebAssembly.</p>'
+      '<p class="stat-foot">ترتيب التبرعات ينفذه Merge Sort بلغة C++ عبر WebAssembly.</p>'
     );
   }
   function charityRequests() {
@@ -937,7 +1658,12 @@
             actions =
               '<button class="btn btn-quiet btn-sm" data-progress="' +
               safe(r.id) +
-              '">تحديث الاستلام</button>';
+              '">بدء الاستلام</button>';
+          else if (mode === "restaurant" && r.status === "pickup")
+            actions =
+              '<button class="btn btn-primary btn-sm" data-progress="' +
+              safe(r.id) +
+              '">تأكيد التسليم</button>';
           return (
             "<tr><td><b>" +
             safe(r.id) +
@@ -964,13 +1690,51 @@
     const mine = db.requests.filter(
       (r) =>
         r.charityId === user.id &&
-        ["confirmed", "pickup", "delivered"].includes(r.status),
+        ["waiting", "confirmed", "pickup", "delivered"].includes(r.status),
     );
     const rows = mine
       .map((r) => {
         const d = getDonation(r.donationId) || {};
         const stages = ["confirmed", "pickup", "delivered"];
         const ix = stages.indexOf(r.status);
+        const origin = nearestQenaNode(d.pickupLatitude, d.pickupLongitude);
+        const destination = nearestQenaNode(user.latitude, user.longitude);
+        const hasPickupCoordinates =
+          d.pickupLatitude != null &&
+          d.pickupLatitude !== "" &&
+          d.pickupLongitude != null &&
+          d.pickupLongitude !== "";
+        const hasCharityCoordinates =
+          user.latitude != null &&
+          user.latitude !== "" &&
+          user.longitude != null &&
+          user.longitude !== "";
+        const mapId =
+          "route-map-" + String(r.id).replace(/[^a-zA-Z0-9_-]/g, "-");
+        const routeContent =
+          r.status === "waiting"
+            ? '<section class="route-panel"><div class="route-message" role="status">أرسلنا طلبك للمطعم. ستظهر الخريطة هنا بعد موافقة المطعم.</div></section>'
+            : !hasPickupCoordinates
+              ? '<section class="route-panel"><div class="route-message" role="status">لم تُسجّل إحداثيات الاستلام لهذا التبرع. أضفها عند إنشاء التبرع من حساب المطعم.</div></section>'
+              : !hasCharityCoordinates
+                ? '<section class="route-panel"><div class="route-message" role="status">لم يُحفظ موقع الجمعية. اضغط «حفظ موقع الجمعية»؛ إذا ظهر رفض صلاحية، شغّل database/location_fields.sql في Supabase SQL Editor أولًا.</div></section>'
+                : origin === null || destination === null
+                  ? '<section class="route-panel"><div class="route-message" role="status">الإحداثيات خارج شبكة المسارات التعليمية في قنا. اختر نقطة صحيحة داخل قنا من Google Maps.</div></section>'
+                  : '<section class="route-panel" data-shortest-route data-route-start="' +
+                    origin +
+                    '" data-route-end="' +
+                    destination +
+                    '" data-origin-lat="' +
+                    Number(d.pickupLatitude) +
+                    '" data-origin-lng="' +
+                    Number(d.pickupLongitude) +
+                    '" data-destination-lat="' +
+                    Number(user.latitude) +
+                    '" data-destination-lng="' +
+                    Number(user.longitude) +
+                    '" data-map-id="' +
+                    safe(mapId) +
+                    '"></section>';
         return (
           '<article class="tracking-card"><div><h3>' +
           safe(d.title || "تبرع") +
@@ -993,20 +1757,44 @@
             .join("") +
           "</div><div>" +
           badge(r.status) +
-          "</div></article>"
+          "</div>" +
+          routeContent +
+          "</article>"
         );
       })
       .join("");
     const form =
       '<form class="toolbar" id="track-form"><label class="search-box"><input id="track-code" placeholder="ابحث برقم التبرع أو الطلب" aria-label="رقم التبرع أو الطلب"></label><button class="btn btn-quiet">بحث</button></form><div id="track-result"></div>';
+    const locationForm =
+      '<form id="charity-location-form" class="location-capture location-settings"><div><strong>موقع الجمعية</strong><p>سجّل عنوان الجمعية وإحداثياتها مرة واحدة ليستخدمها التتبع مع كل الطلبات.</p></div><label>العنوان<input name="address" required maxlength="160" value="' +
+      safe(user.address || "") +
+      '" placeholder="الشارع والمنطقة، قنا"></label>' +
+      qenaLocationSelect("latitude", "longitude") +
+      '<div class="location-grid"><label>خط العرض<input name="latitude" type="number" step="any" min="-90" max="90" required value="' +
+      (user.latitude != null &&
+      user.latitude !== "" &&
+      Number.isFinite(Number(user.latitude))
+        ? Number(user.latitude)
+        : "") +
+      '" placeholder="26.17"></label><label>خط الطول<input name="longitude" type="number" step="any" min="-180" max="180" required value="' +
+      (user.longitude != null &&
+      user.longitude !== "" &&
+      Number.isFinite(Number(user.longitude))
+        ? Number(user.longitude)
+        : "") +
+      '" placeholder="32.72722"></label></div><button class="btn btn-quiet btn-sm" type="button" data-geolocate data-lat-field="latitude" data-lng-field="longitude">استخدم موقعي الحالي</button><button class="btn btn-primary btn-sm" type="submit">حفظ موقع الجمعية</button></form>';
     return (
       heading(
         "رحلة التبرع",
         "تتبع الاستلام",
         "تابع حالة الطلب من قبول المطعم إلى تسليم الطعام.",
       ) +
+      '<div class="notice"><strong>لتسجيل طلب استلام جديد:</strong><p>افتح التبرعات المتاحة، واختر الوجبة المناسبة، ثم اضغط «طلب الاستلام». سيظهر طلبك في «طلباتي»، وبعد موافقة المطعم ستجده هنا للتتبع.</p><button class="btn btn-primary btn-sm" data-page="browse">افتح التبرعات المتاحة</button></div>' +
       form +
-      '<div class="notice route-preparation"><strong>تجهيز خوارزمية أقصر مسار</strong><p>ستكون نقطة الانطلاق عنوان المطعم، والوجهة موقع الجمعية. يلزم حفظ إحداثيات latitude و longitude لكل موقع قبل ربط الخوارزمية. هذا القسم يعرض التتبع الحالي ولا يحسب مسارًا بعد.</p></div><div class="section-title"><div><h2>عمليات الاستلام</h2><p>الطلبات المؤكدة من المطاعم</p></div></div><div class="tracking-list">' +
+      locationForm +
+      '<div class="notice route-preparation"><strong>مسار تعليمي في قنا</strong><p>بعد تأكيد المطعم للطلب، يحسب Dijkstra أقصر مسار من إحداثيات الاستلام إلى إحداثيات الجمعية. المسافة تقريبية وليست ملاحة مباشرة على الطرق.</p></div>' +
+      '<div class="section-title"><div><h2>عمليات الاستلام</h2><p>الطلبات المؤكدة من المطاعم</p></div><button class="btn btn-quiet btn-sm" data-refresh-routes>تحديث التتبع</button></div>' +
+      '<div class="tracking-list">' +
       (rows ||
         '<div class="empty-state">لا توجد عمليات استلام مؤكدة بعد.</div>') +
       "</div>"
@@ -1193,6 +1981,7 @@
       screens[user.role].overview;
     dash.innerHTML = shell(fn());
     bindDashboard();
+    if (user.role === "charity" && page === "tracking") initializeRouteMaps();
   }
   function bindDashboard() {
     byId("dashboard")
@@ -1329,12 +2118,101 @@
         ordering = e.target.value;
         render();
       });
+    const refreshRoutes = byId("dashboard").querySelector(
+      "[data-refresh-routes]",
+    );
+    if (refreshRoutes)
+      refreshRoutes.addEventListener("click", async () => {
+        refreshRoutes.disabled = true;
+        await loadRemoteData();
+        render();
+      });
     const form = byId("track-form");
     if (form)
       form.addEventListener("submit", (e) => {
         e.preventDefault();
         trackSearch(byId("track-code").value);
       });
+    byId("dashboard")
+      .querySelectorAll("[data-geolocate]")
+      .forEach((button) =>
+        button.addEventListener("click", () =>
+          captureCurrentLocation(
+            button.closest("form"),
+            button.dataset.latField,
+            button.dataset.lngField,
+          ),
+        ),
+      );
+    const charityLocationForm = byId("charity-location-form");
+    bindQenaLocationSelects(byId("dashboard"));
+    if (charityLocationForm)
+      charityLocationForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const values = new FormData(charityLocationForm);
+        const location = {
+          address: String(values.get("address") || "").trim(),
+          latitude: Number(values.get("latitude")),
+          longitude: Number(values.get("longitude")),
+        };
+        if (
+          !location.address ||
+          !Number.isFinite(location.latitude) ||
+          !Number.isFinite(location.longitude)
+        )
+          return toast("أدخل عنوان الجمعية وإحداثيات صحيحة.");
+        if (user.demo) {
+          Object.assign(user, location);
+          localStorage.setItem(KEY + ":session", JSON.stringify(user));
+          return saveRender("تم حفظ موقع الجمعية في بيانات التجربة.");
+        }
+        const { error } = await supabaseClient
+          .from("profiles")
+          .update(location)
+          .eq("id", user.id);
+        if (error) return toast(authMessage(error));
+        Object.assign(user, location);
+        await loadRemoteData();
+        render();
+        toast("تم حفظ موقع الجمعية.");
+      });
+    byId("dashboard")
+      .querySelectorAll("[data-donation-location-form]")
+      .forEach((form) =>
+        form.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const latitude = Number(form.elements.pickup_latitude.value);
+          const longitude = Number(form.elements.pickup_longitude.value);
+          if (
+            !Number.isFinite(latitude) ||
+            !Number.isFinite(longitude) ||
+            nearestQenaNode(latitude, longitude) === null
+          )
+            return toast("اختر نقطة من شبكة قنا قبل الحفظ.");
+          const donation = getDonation(form.dataset.donationId);
+          if (!donation)
+            return toast("تعذر العثور على التبرع. حدّث الصفحة وحاول مرة أخرى.");
+          if (user.demo) {
+            donation.pickupLatitude = latitude;
+            donation.pickupLongitude = longitude;
+            return saveRender("تم تصحيح موقع الاستلام في بيانات التجربة.");
+          }
+          const { error } = await supabaseClient
+            .from("donations")
+            .update({
+              pickup_latitude: latitude,
+              pickup_longitude: longitude,
+            })
+            .eq("id", donation.id)
+            .eq("restaurant_user_id", user.id)
+            .select("id")
+            .single();
+          if (error) return toast(authMessage(error));
+          await loadRemoteData();
+          render();
+          toast("تم حفظ موقع الاستلام. حدّث صفحة التتبع في حساب الجمعية.");
+        }),
+      );
   }
   function saveRender(message) {
     if (user && user.demo) storage.write();
@@ -1581,6 +2459,17 @@
     const expiry = new Date(f.get("expiry"));
     if (isNaN(expiry) || expiry.getTime() <= Date.now())
       return toast("اختر موعد انتهاء في المستقبل.");
+    const pickupLatitude = Number(f.get("pickup_latitude"));
+    const pickupLongitude = Number(f.get("pickup_longitude"));
+    if (
+      !Number.isFinite(pickupLatitude) ||
+      pickupLatitude < -90 ||
+      pickupLatitude > 90 ||
+      !Number.isFinite(pickupLongitude) ||
+      pickupLongitude < -180 ||
+      pickupLongitude > 180
+    )
+      return toast("أدخل إحداثيات صحيحة لمكان استلام التبرع.");
     const submitButton =
       e.submitter || form.querySelector('button[type="submit"]');
     const submitLabel = submitButton ? submitButton.innerHTML : "";
@@ -1601,6 +2490,8 @@
         restaurant: user.organization,
         region: f.get("address").trim(),
         address: f.get("address").trim(),
+        pickupLatitude,
+        pickupLongitude,
         pickup: f.get("pickup"),
         expiry: expiry.toISOString(),
         notes: f.get("notes").trim(),
@@ -1634,6 +2525,8 @@
             restaurant_name: user.organization,
             region: user.region || donation.region,
             address: donation.address,
+            pickup_latitude: donation.pickupLatitude,
+            pickup_longitude: donation.pickupLongitude,
             pickup: donation.pickup,
             expires_at: donation.expiry,
             notes: donation.notes,
@@ -1668,6 +2561,18 @@
       }
     }
   });
+  byId("donation-form")
+    .querySelectorAll("[data-geolocate]")
+    .forEach((button) =>
+      button.addEventListener("click", () =>
+        captureCurrentLocation(
+          byId("donation-form"),
+          button.dataset.latField,
+          button.dataset.lngField,
+        ),
+      ),
+    );
+  bindQenaLocationSelects(byId("donation-form"));
   document.addEventListener("click", (e) => {
     if (e.target.matches("[data-close]")) {
       const dialog = e.target.closest("dialog");
@@ -1678,7 +2583,12 @@
     if (e.key === "Escape")
       document.querySelectorAll("dialog[open]").forEach((d) => d.close());
   });
-  function boot() {
+  async function boot() {
+    await Promise.all([
+      sortingModuleReady,
+      binarySearchModuleReady,
+      shortestPathModuleReady,
+    ]);
     user = null;
     welcome();
   }
