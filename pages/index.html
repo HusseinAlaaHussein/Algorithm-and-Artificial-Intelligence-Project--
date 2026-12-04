@@ -9,6 +9,10 @@
   <title>زاد | الطعام يصل لمن يحتاجه</title>
   <link rel="stylesheet" href="../css/style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/sortingModule.js" defer></script>
+  <script src="../js/binarySearchModule.js" defer></script>
+  <script src="../js/shortestPathModule.js" defer></script>
+  <script src="../js/mapsConfig.js" defer></script>
   <script src="../js/script.js" defer></script>
 </head>
 
@@ -74,9 +78,24 @@
             <option>خلال ساعتين من قبول التبرع</option>
             <option>غدًا · ١٠:٠٠ ص–١٢:٠٠ ظ</option>
             <option>غدًا · ١٢:٠٠ ظ–٢:٠٠ م</option>
-          </select></label><label class="field full">مكان الاستلام<input name="address" required maxlength="100"
-            placeholder="المنطقة أو عنوان المطعم"></label><label class="field full">تفاصيل إضافية<textarea name="notes"
-            rows="2" maxlength="180" placeholder="مكونات، طريقة الحفظ أو تعليمات الاستلام"></textarea></label></div>
+          </select></label><label class="field full">عنوان استلام التبرع<input name="address" required maxlength="160"
+            placeholder="الشارع والمنطقة، قنا"></label>
+        <div class="field full location-capture">
+          <div><strong>حدد نقطة الاستلام</strong>
+            <p>اختر نقطة قريبة داخل قنا لتملأ الإحداثيات تلقائيًا، أو أدخلها يدويًا.</p>
+          </div>
+          <label class="qena-location-select">نقطة الاستلام على شبكة قنا<select data-qena-location-select
+              data-lat-field="pickup_latitude" data-lng-field="pickup_longitude">
+              <option value="">اختر أقرب نقطة…</option>
+            </select><small>سيُملأ خط العرض والطول تلقائيًا.</small></label>
+          <div class="location-grid"><label>خط العرض<input name="pickup_latitude" type="number" step="any" min="-90"
+                max="90" required placeholder="26.17"></label><label>خط الطول<input name="pickup_longitude"
+                type="number" step="any" min="-180" max="180" required placeholder="32.72722"></label></div><button
+            class="btn btn-quiet btn-sm" type="button" data-geolocate data-lat-field="pickup_latitude"
+            data-lng-field="pickup_longitude">استخدم موقعي الحالي</button>
+        </div><label class="field full">تفاصيل إضافية<textarea name="notes" rows="2" maxlength="180"
+            placeholder="مكونات، طريقة الحفظ أو تعليمات الاستلام"></textarea></label>
+      </div>
       <div class="modal-actions"><button class="btn btn-quiet" type="button" data-close>إلغاء</button><button
           class="btn btn-primary">إرسال للمراجعة <span>←</span></button></div>
     </form>

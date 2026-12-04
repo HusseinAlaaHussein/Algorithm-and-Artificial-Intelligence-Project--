@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Maps Test</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        #map {
+            width: 100%;
+            height: 550px;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Google Maps Test</h1>
+
+    <div id="map"></div>
+
+    <script>
+        function initMap() {
+
+            // Temporary map center: Cairo, Egypt
+            const center = {
+                lat: 30.0444,
+                lng: 31.2357
+            };
+
+            const map = new google.maps.Map(
+                document.getElementById("map"),
+                {
+                    center: center,
+                    zoom: 13,
+                    mapTypeControl: true,
+                    streetViewControl: true,
+                    fullscreenControl: true
+                }
+            );
+
+            // Add a marker
+            new google.maps.Marker({
+                position: center,
+                map: map,
+                title: "Test Location"
+            });
+
+            console.log("Google Maps loaded successfully!");
+        }
+    </script>
+
+    <!-- Replace the placeholder with your Demo Key -->
+    <script async
+        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDBHRfVb-UPOc4tXM1ORW9f3Cng_--y9Wc&callback=initMap">
+        </script>
+
+</body>
+
+</html>
