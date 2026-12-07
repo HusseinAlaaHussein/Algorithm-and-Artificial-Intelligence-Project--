@@ -1277,6 +1277,8 @@
       (page === item[0] ? "active" : "") +
       '" data-page="' +
       item[0] +
+      '" aria-current="' +
+      (page === item[0] ? "page" : "false") +
       '"><span class="nav-icon">' +
       item[1] +
       "</span>" +
@@ -1328,9 +1330,7 @@
   }
   function heading(eyebrow, title, desc, action) {
     return (
-      '<div class="page-heading"><div><span class="eyebrow">' +
-      safe(eyebrow) +
-      "</span><h1>" +
+      '<div class="page-heading"><div><h1>' +
       title +
       "</h1><p>" +
       desc +
