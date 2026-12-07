@@ -936,11 +936,31 @@
   function getDonation(id) {
     return db.donations.find((d) => d.id === id);
   }
+  function roleIconSvg(role) {
+    const icons = {
+      restaurant:
+        '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 18h20l-2 7H8l-2-7Z"/><path d="M9 14c1-4 4-6 7-6s6 2 7 6"/><path d="M12 5v4M20 5v4"/></svg>',
+      charity:
+        '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 25s-9-5.7-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.3-9 12-9 12Z"/><path d="M4 23h5l3-4 4 5 3-4h9"/></svg>',
+      admin:
+        '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="6" width="18" height="21" rx="3"/><path d="M12 13h8M12 18h8M12 23h5"/><path d="M12 6V4h8v2"/></svg>',
+    };
+    return icons[role] || icons.admin;
+  }
+  function donationIconSvg() {
+    return '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 34h40l-4 15H16l-4-15Z"/><path d="M18 30c2-10 8-16 14-16s12 6 14 16"/><path d="M26 10v7M38 10v7"/></svg>';
+  }
   function welcome() {
     byId("welcome").classList.remove("hidden");
     byId("dashboard").classList.add("hidden");
     byId("welcome").innerHTML =
-      '<div class="welcome-copy"><span class="kicker"><i>✳</i> خيرك يوصل أبعد</span><h1>الطعام الفائض<br><em>فرصة لعمل خير.</em></h1><p>مكان واحد يجمع المطاعم والجمعيات — من أول تبرع، إلى لحظة وصول الوجبة.</p><div class="welcome-proof"><span class="proof-icon">♡</span><span><b>كل تبرع يحدث فرقًا</b><small>اختر مساحتك وابدأ المشاركة</small></span><span class="proof-arrow">←</span></div></div><div class="role-area"><div class="role-intro"><span>أهلًا بك في زاد</span><h2>كيف ستشارك اليوم؟</h2><p>اختر نوع حسابك لفتح المساحة المناسبة لك.</p></div><div class="role-grid"><button class="role-card" data-role="restaurant"><span class="role-icon restaurant-icon">♨</span><span class="role-text"><b>أنا مطعم</b><small>أشارك الطعام الفائض بسهولة</small></span><span class="role-arrow">←</span></button><button class="role-card" data-role="charity"><span class="role-icon charity-icon">♡</span><span class="role-text"><b>أنا جمعية</b><small>أجد تبرعات قريبة وأطلبها</small></span><span class="role-arrow">←</span></button><button class="role-card admin-role" data-role="admin"><span class="role-icon admin-icon">▦</span><span class="role-text"><b>إدارة المنصة</b><small>أراجع الطلبات وأتابع الأثر</small></span><span class="role-arrow">←</span></button></div><div class="demo-caption"><span>✦</span> دخول تجريبي مباشر — بدون كلمة مرور</div></div>';
+      '<div class="welcome-copy"><span class="kicker"><i>✳</i> خيرك يوصل أبعد</span><h1>الطعام الفائض<br><em>فرصة لعمل خير.</em></h1><p>مكان واحد يجمع المطاعم والجمعيات — من أول تبرع، إلى لحظة وصول الوجبة.</p><ol class="rescue-flow" aria-label="مراحل وصول التبرع"><li><span class="flow-node">١</span><span>تبرع المطعم</span></li><li><span class="flow-node">٢</span><span>مراجعة الإدارة</span></li><li><span class="flow-node">٣</span><span>استلام الجمعية</span></li></ol><div class="welcome-proof"><span class="proof-icon">♡</span><span><b>كل تبرع يحدث فرقًا</b><small>اختر مساحتك وابدأ المشاركة</small></span><span class="proof-arrow">←</span></div></div><div class="role-area"><div class="role-intro"><span>أهلًا بك في زاد</span><h2>كيف ستشارك اليوم؟</h2><p>اختر نوع حسابك لفتح المساحة المناسبة لك.</p></div><div class="role-grid"><button class="role-card" data-role="restaurant"><span class="role-icon restaurant-icon">' +
+      roleIconSvg("restaurant") +
+      '</span><span class="role-text"><b>أنا مطعم</b><small>أشارك الطعام الفائض بسهولة</small></span><span class="role-arrow">←</span></button><button class="role-card" data-role="charity"><span class="role-icon charity-icon">' +
+      roleIconSvg("charity") +
+      '</span><span class="role-text"><b>أنا جمعية</b><small>أجد تبرعات قريبة وأطلبها</small></span><span class="role-arrow">←</span></button><button class="role-card admin-role" data-role="admin"><span class="role-icon admin-icon">' +
+      roleIconSvg("admin") +
+      '</span><span class="role-text"><b>إدارة المنصة</b><small>أراجع الطلبات وأتابع الأثر</small></span><span class="role-arrow">←</span></button></div><div class="demo-caption"><span>✦</span> دخول تجريبي مباشر — بدون كلمة مرور</div></div>';
     byId("welcome")
       .querySelectorAll("[data-role]")
       .forEach((button) =>
@@ -988,14 +1008,14 @@
     byId("dashboard").classList.add("hidden");
     byId("welcome").innerHTML =
       '<div class="welcome-copy"><span class="kicker"><i>✳</i> خيرك يوصل أبعد</span><h1>الطعام الفائض<br><em>فرصة لعمل خير.</em></h1><p>سجّل الدخول لربط التبرعات والطلبات بحسابك وقاعدة البيانات.</p><div class="welcome-proof"><span class="proof-icon">♡</span><span><b>بياناتك تبقى في حسابك</b><small>صلاحيات منفصلة لكل دور</small></span><span class="proof-arrow">←</span></div></div>' +
-      '<div class="role-area"><button class="auth-back" type="button" data-back>← العودة لاختيار الدور</button><div class="auth-role"><span class="role-icon ' +
+      '<div class="role-area auth-panel"><button class="auth-back" type="button" data-back>← العودة لاختيار الدور</button><div class="auth-role"><span class="role-icon ' +
       (authRole === "restaurant"
         ? "restaurant-icon"
         : authRole === "charity"
           ? "charity-icon"
           : "admin-icon") +
       '">' +
-      role.icon +
+      roleIconSvg(authRole) +
       "</span><span><h2>" +
       role.title +
       "</h2><p>" +
@@ -1289,7 +1309,7 @@
   function shell(body) {
     const r = ROLE[user.role];
     return (
-      '<aside class="sidebar"><div class="sidebar-brand"><span class="brand-mark">ز</span><span><b>زاد</b><small>لإنقاذ الطعام</small></span></div><div class="profile-mini"><span class="profile-avatar">' +
+      '<aside class="sidebar"><div class="sidebar-brand"><span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 29h8c5 0 6-8 11-8h5"/><circle cx="8" cy="29" r="2.5"/><circle cx="18" cy="21" r="2.5"/><circle cx="32" cy="21" r="2.5"/><path d="M23 12c4-5 9-5 12-5-1 5-4 9-9 9"/></svg></span><span><b>زاد</b><small>لإنقاذ الطعام</small></span></div><div class="profile-mini"><span class="profile-avatar">' +
       safe(user.organization.slice(0, 1)) +
       "</span><span><b>" +
       safe(user.organization) +
@@ -1330,7 +1350,9 @@
   }
   function heading(eyebrow, title, desc, action) {
     return (
-      '<div class="page-heading"><div><h1>' +
+      '<div class="page-heading"><div><span class="eyebrow">' +
+      safe(eyebrow) +
+      "</span><h1>" +
       title +
       "</h1><p>" +
       desc +
@@ -1363,7 +1385,7 @@
     return '<div class="food-cover ' + safe(d.tone) + '">' +
       (d.photoUrl
         ? '<img class="food-photo" src="' + safe(d.photoUrl) + '" alt="صورة ' + safe(d.title) + '" loading="lazy">'
-        : '<span class="food-emoji">' + safe(d.emoji) + '</span>') +
+        : '<span class="food-emoji">' + donationIconSvg() + '</span>') +
       '<span class="food-tag">' + safe(d.category) + '</span></div>';
   }
   function foodCard(d, withButton) {
