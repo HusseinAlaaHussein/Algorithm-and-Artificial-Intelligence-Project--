@@ -876,6 +876,7 @@
   let category = "الكل";
   let ordering = "expiry";
   let searchText = "";
+  let recommendationState = { loading: false, result: null, error: "", need: null };
   let toastTimer;
   let donationNotice = null;
   let authRole = null;
@@ -1191,6 +1192,12 @@
       pickupLatitude: d.pickup_latitude,
       pickupLongitude: d.pickup_longitude,
     }));
+    await Promise.all(db.donations.filter((d) => d.photo_path).map(async (d) => {
+      const { data, error } = await supabaseClient.storage
+        .from("donation-images")
+        .createSignedUrl(d.photo_path, 3600);
+      d.photoUrl = error ? "" : data.signedUrl;
+    }));
     db.requests = requestsResult.data.map((r) => ({
       ...r,
       donationId: r.donation_id,
@@ -1352,6 +1359,13 @@
   function stats(items) {
     return '<div class="stats-grid">' + items.join("") + "</div>";
   }
+  function foodCover(d) {
+    return '<div class="food-cover ' + safe(d.tone) + '">' +
+      (d.photoUrl
+        ? '<img class="food-photo" src="' + safe(d.photoUrl) + '" alt="صورة ' + safe(d.title) + '" loading="lazy">'
+        : '<span class="food-emoji">' + safe(d.emoji) + '</span>') +
+      '<span class="food-tag">' + safe(d.category) + '</span></div>';
+  }
   function foodCard(d, withButton) {
     const requested = db.requests.some(
       (r) =>
@@ -1377,13 +1391,9 @@
           '">التفاصيل ←</button>'
       : "";
     return (
-      '<article class="food-card"><div class="food-cover ' +
-      safe(d.tone) +
-      '"><span class="food-tag">' +
-      safe(d.category) +
-      '</span><span class="food-emoji">' +
-      safe(d.emoji) +
-      '</span></div><div class="food-content">' +
+      '<article class="food-card">' +
+      foodCover(d) +
+      '<div class="food-content">' +
       badge(d.status) +
       "<h3>" +
       safe(d.title) +
@@ -1576,6 +1586,85 @@
       foodGrid(available.slice(0, 3), true)
     );
   }
+  function recommendationPanel() {
+    const state = recommendationState;
+    const content = state.loading
+      ? '<p class="ai-message" role="status">جارٍ ترتيب التبرعات حسب احتياجك…</p>'
+      : state.error
+        ? '<p class="ai-message ai-error" role="alert">' + safe(state.error) + '</p>'
+        : state.result
+          ? '<p class="ai-message" role="status">' + safe(state.result.message) + '</p>' +
+            (state.result.recommendations || []).map((item) =>
+              '<article class="ai-result"><div class="ai-result-head"><div><small>التوصية ' + ar(item.rank) + '</small><h3>' + safe(item.title) + '</h3></div><span class="ai-score">' + ar(item.score) + ' / 100</span></div><p class="ai-result-meta">معرّف التبرع: ' + (item.public_id == null ? 'غير متاح' : ar(item.public_id)) + ' · الكمية: ' + ar(item.quantity) + ' ' + safe(item.unit) + ' · ' + safe(remaining(item.expires_at)) + '</p><div class="ai-distance">مسافة المسار: <strong>' + (item.distance_km == null ? 'غير متاحة' : ar(Number(item.distance_km).toFixed(1)) + ' كم') + '</strong></div><ul>' + item.reasons.map((reason) => '<li>' + safe(reason) + '</li>').join('') + '</ul><small class="ai-disclaimer">درجة إرشادية لترتيب الخيارات، وليست احتمالًا لنجاح الاستلام.</small></article>'
+            ).join("")
+          : '<p class="ai-message">أدخل احتياج الجمعية ثم اضغط «اعرض التوصيات». لن يُرسل طلب استلام تلقائيًا.</p>';
+    return '<section class="ai-recommendations" aria-labelledby="ai-recommendations-title"><div class="ai-heading"><span>✦ مساعد التوصية</span><h2 id="ai-recommendations-title">ما الطعام الذي تحتاجه الجمعية؟</h2><p>سنقارن النوع والوحدة والكمية وموعد الانتهاء، ونضيف مسافة Dijkstra التعليمية عند توفر موقعي الطرفين داخل شبكة قنا. القرار النهائي لطلب الاستلام لك.</p></div><form id="recommendation-form" class="ai-form"><label>نوع الطعام<select name="category" required><option value="وجبات جاهزة">وجبات جاهزة</option><option value="مخبوزات">مخبوزات</option><option value="خضروات وفاكهة">خضروات وفاكهة</option><option value="معلبات ومواد جافة">معلبات ومواد جافة</option></select></label><label>الكمية المطلوبة<input name="quantity" type="number" min="0.1" step="any" value="10" required></label><label>وحدة القياس<select name="unit" required><option value="وجبة">وجبة</option><option value="كيلو">كيلو</option><option value="صندوق">صندوق</option><option value="قطعة">قطعة</option><option value="عبوة">عبوة</option><option value="علبة">علبة</option></select></label><label>أولوية الاحتياج<select name="priority"><option value="1">1 - عادية</option><option value="2">2</option><option value="3" selected>3 - متوسطة</option><option value="4">4</option><option value="5">5 - عاجلة</option></select></label><button class="btn btn-primary ai-submit" type="submit" ' + (state.loading ? 'disabled' : '') + '>' + (state.loading ? 'جارٍ الحساب…' : 'اعرض التوصيات ✦') + '</button></form><div class="ai-output">' + content + '</div></section>';
+  }
+  async function requestRecommendations(need) {
+    recommendationState = { loading: true, result: null, error: "", need };
+    render();
+    try {
+      await shortestPathModuleReady;
+      const donations = (
+        await Promise.all(
+          db.donations
+            .filter((donation) => donation.status === "available")
+            .map(async (donation) => {
+              const pickupNode = nearestQenaNode(
+                donation.pickupLatitude,
+                donation.pickupLongitude,
+              );
+              // Old location migrations may have filled approximate coordinates
+              // for tracking. Count distance only after the charity saves its
+              // own location through the location form (which stores address).
+              const charityHasSavedLocation = Boolean(
+                String(user.address || "").trim(),
+              );
+              const charityNode = charityHasSavedLocation
+                ? nearestQenaNode(user.latitude, user.longitude)
+                : null;
+              const route =
+                pickupNode === null || charityNode === null
+                  ? null
+                  : findShortestRoute(pickupNode, charityNode);
+              return {
+                id: String(donation.id),
+                public_id:
+                  donation.public_id == null ? null : Number(donation.public_id),
+                title: String(donation.title || "تبرع غذائي"),
+                category: String(donation.category || ""),
+                quantity: Number(donation.quantity),
+                unit: String(donation.unit || ""),
+                expires_at: donation.expires_at || donation.expiry,
+                status: "available",
+                distance_km: route ? route.distance / 1000 : null,
+              };
+            }),
+        )
+      ).filter((donation) =>
+          donation.category && donation.unit && donation.expires_at &&
+          Number.isFinite(donation.quantity) && donation.quantity > 0
+        );
+      const response = await fetch("http://127.0.0.1:8000/recommendations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ needs: [need], donations, limit: 5 }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.detail?.[0]?.msg || "تعذر حساب التوصيات.");
+      recommendationState = { loading: false, result, error: "", need };
+    } catch (error) {
+      recommendationState = {
+        loading: false,
+        result: null,
+        need,
+        error: error instanceof TypeError
+          ? "تعذر الاتصال بخدمة Python. تأكد أن نافذة الترمينال التي تشغل الخدمة ما زالت مفتوحة على المنفذ 8000."
+          : error.message || "حدث خطأ أثناء حساب التوصيات.",
+      };
+    }
+    render();
+  }
   function browse() {
     const query = searchText.trim();
     const normalizedQuery = westernDigits(query);
@@ -1599,6 +1688,7 @@
         "التبرعات المتاحة",
         "ابحث عن التبرع باستخدام رقمه التسلسلي الظاهر على البطاقة.",
       ) +
+      recommendationPanel() +
       '<div class="toolbar"><label class="search-box"><input id="donation-search" type="search" inputmode="numeric" pattern="[0-9٠-٩۰-۹]*" value="' +
       safe(searchText) +
       '" placeholder="اكتب رقم التبرع" aria-label="البحث برقم التبرع"></label><select id="order-by" class="select-small" aria-label="ترتيب النتائج"><option value="expiry" ' +
@@ -1705,6 +1795,7 @@
           d.pickupLongitude != null &&
           d.pickupLongitude !== "";
         const hasCharityCoordinates =
+          Boolean(String(user.address || "").trim()) &&
           user.latitude != null &&
           user.latitude !== "" &&
           user.longitude != null &&
@@ -1980,6 +2071,13 @@
       (screens[user.role] && screens[user.role][page]) ||
       screens[user.role].overview;
     dash.innerHTML = shell(fn());
+    const recommendationForm = byId("recommendation-form");
+    if (recommendationForm && recommendationState.need) {
+      recommendationForm.elements.category.value = recommendationState.need.category;
+      recommendationForm.elements.quantity.value = recommendationState.need.quantity;
+      recommendationForm.elements.unit.value = recommendationState.need.unit;
+      recommendationForm.elements.priority.value = recommendationState.need.priority;
+    }
     bindDashboard();
     if (user.role === "charity" && page === "tracking") initializeRouteMaps();
   }
@@ -2102,6 +2200,21 @@
       .forEach((btn) =>
         btn.addEventListener("click", () => details(btn.dataset.details)),
       );
+    const recommendationForm = byId("recommendation-form");
+    if (recommendationForm)
+      recommendationForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const formData = new FormData(recommendationForm);
+        const quantity = Number(formData.get("quantity"));
+        if (!Number.isFinite(quantity) || quantity <= 0)
+          return toast("أدخل كمية أكبر من صفر.");
+        void requestRecommendations({
+          category: String(formData.get("category")),
+          quantity,
+          unit: String(formData.get("unit")),
+          priority: Number(formData.get("priority")),
+        });
+      });
     const search = byId("donation-search");
     if (search)
       search.addEventListener("input", (e) => {
@@ -2379,11 +2492,9 @@
     if (!d) return;
     const dialog = byId("details-dialog");
     dialog.innerHTML =
-      '<div class="details-inner"><div class="modal-head"><span class="kicker">تفاصيل التبرع</span><button type="button" class="close-button" data-close>×</button></div><div class="food-cover ' +
-      safe(d.tone) +
-      '"><span class="food-emoji">' +
-      safe(d.emoji) +
-      "</span></div><h2>" +
+      '<div class="details-inner"><div class="modal-head"><span class="kicker">تفاصيل التبرع</span><button type="button" class="close-button" data-close>×</button></div>' +
+      foodCover(d) +
+      "<h2>" +
       safe(d.title) +
       '</h2><div class="detail-row"><span>المطعم</span><b>' +
       safe(d.restaurant) +
@@ -2473,12 +2584,22 @@
     const submitButton =
       e.submitter || form.querySelector('button[type="submit"]');
     const submitLabel = submitButton ? submitButton.innerHTML : "";
+    let uploadedPhotoPath = null;
     form.dataset.submitting = "true";
     if (submitButton) {
       submitButton.disabled = true;
       submitButton.textContent = "جارٍ إرسال التبرع…";
     }
     try {
+      const imageFile = f.get("image");
+      if (imageFile && imageFile.size > 0) {
+        if (!["image/jpeg", "image/png", "image/webp"].includes(imageFile.type))
+          throw new Error("اختر صورة بصيغة JPEG أو PNG أو WebP.");
+        if (imageFile.size > 5 * 1024 * 1024)
+          throw new Error("حجم الصورة يجب ألا يزيد على 5 ميجابايت.");
+        if (user.demo && imageFile.size > 400 * 1024)
+          throw new Error("في الحساب التجريبي اختر صورة أصغر من 400 كيلوبايت للحفظ المحلي.");
+      }
       const id = "ZD-" + crypto.randomUUID().slice(0, 8).toUpperCase();
       const donation = {
         id: id,
@@ -2504,6 +2625,29 @@
               : "🍲",
         tone: f.get("category") === "خضروات وفاكهة" ? "green" : "",
       };
+      if (imageFile && imageFile.size > 0) {
+        if (user.demo) {
+          donation.photoUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result));
+            reader.onerror = () => reject(new Error("تعذرت قراءة الصورة."));
+            reader.readAsDataURL(imageFile);
+          });
+        } else {
+          const extension = imageFile.type === "image/jpeg" ? "jpg" : imageFile.type.split("/")[1];
+          uploadedPhotoPath = user.id + "/" + id + "." + extension;
+          const { error: uploadError } = await supabaseClient.storage
+            .from("donation-images")
+            .upload(uploadedPhotoPath, imageFile, { contentType: imageFile.type, upsert: false });
+          if (uploadError) throw uploadError;
+          donation.photo_path = uploadedPhotoPath;
+          const { data: signedImage, error: signedError } = await supabaseClient.storage
+            .from("donation-images")
+            .createSignedUrl(uploadedPhotoPath, 3600);
+          if (signedError) throw signedError;
+          donation.photoUrl = signedImage.signedUrl;
+        }
+      }
       if (user.demo) {
         donation.public_id =
           Math.max(
@@ -2533,6 +2677,7 @@
             status: "review",
             emoji: donation.emoji,
             tone: donation.tone,
+            photo_path: donation.photo_path || null,
           })
           .select("public_id")
           .single();
@@ -2552,7 +2697,10 @@
       render();
       toast("تم إرسال تبرعك بنجاح، وطلبك الآن تحت المراجعة.");
     } catch (error) {
-      toast(authMessage(error));
+      if (uploadedPhotoPath && supabaseClient) {
+        await supabaseClient.storage.from("donation-images").remove([uploadedPhotoPath]);
+      }
+      toast(error.message || authMessage(error));
     } finally {
       form.dataset.submitting = "false";
       if (submitButton) {
@@ -2572,6 +2720,18 @@
         ),
       ),
     );
+  const donationImageInput = byId("donation-form").elements.image;
+  donationImageInput.addEventListener("change", () => {
+    const preview = byId("donation-image-preview");
+    const file = donationImageInput.files && donationImageInput.files[0];
+    if (!file) {
+      preview.src = "";
+      preview.classList.add("hidden");
+      return;
+    }
+    preview.src = URL.createObjectURL(file);
+    preview.classList.remove("hidden");
+  });
   bindQenaLocationSelects(byId("donation-form"));
   document.addEventListener("click", (e) => {
     if (e.target.matches("[data-close]")) {

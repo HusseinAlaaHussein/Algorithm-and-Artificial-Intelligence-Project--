@@ -13,7 +13,7 @@
   <script src="../js/binarySearchModule.js" defer></script>
   <script src="../js/shortestPathModule.js" defer></script>
   <script src="../js/mapsConfig.js" defer></script>
-  <script src="../js/script.js" defer></script>
+  <script src="../js/script.js?v=20261207-location-guard" defer></script>
 </head>
 
 <body>
@@ -62,7 +62,10 @@
       </div>
       <p class="muted modal-copy">شارك فائض اليوم مع جمعية قريبة. سيظهر التبرع بعد مراجعة الإدارة.</p>
       <div class="form-grid"><label class="field full">اسم الطعام<input name="title" required maxlength="70"
-            placeholder="مثال: وجبات دجاج وأرز"></label><label class="field">نوع الطعام<select name="category">
+            placeholder="مثال: وجبات دجاج وأرز"></label><label class="field full">صورة التبرع <small>(اختياري، JPEG أو
+            PNG أو WebP، حتى 5 ميجابايت)</small><input name="image" type="file"
+            accept="image/jpeg,image/png,image/webp"><img id="donation-image-preview" class="image-preview hidden"
+            alt="معاينة صورة التبرع"></label><label class="field">نوع الطعام<select name="category">
             <option>وجبات جاهزة</option>
             <option>مخبوزات</option>
             <option>خضروات وفاكهة</option>
