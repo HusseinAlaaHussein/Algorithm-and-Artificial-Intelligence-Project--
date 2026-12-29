@@ -25,6 +25,7 @@ app.add_middleware(
         "http://localhost:5501",
         "http://127.0.0.1:4177",
         "http://localhost:4177",
+        "https://zad-food-rescue.vercel.app",
     ],
     allow_credentials=False,
     allow_methods=["GET", "POST"],
