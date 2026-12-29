@@ -1,18 +1,18 @@
-"""Local FastAPI service for the first, explainable recommendation milestone."""
+"""Local FastAPI service for the goal-based food rescue agent."""
 
-from fastapi import FastAPI
+from fastapi import Body, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from recommendation import RecommendationRequest, recommend
+from agent import agent_function
 
 
 app = FastAPI(
-    title="AI Food Rescue - مساعد التوصية",
+    title="AI Food Rescue - وكيل التوصية",
     description=(
-        "نسخة أولى بقواعد واضحة لترتيب التبرعات المناسبة لاحتياجات الجمعية. "
-        "نقاط التوافق ليست احتمالًا إحصائيًا للنجاح."
+        "وكيل قائم على الهدف يستخدم بحث GBFS لترتيب التبرعات المناسبة. "
+        "نقاط التوافق إرشادية وليست احتمالًا إحصائيًا للنجاح."
     ),
-    version="0.1.0",
+    version="1.0.0",
 )
 
 # Local development ports used by the project's Live Server / preview.
@@ -28,7 +28,7 @@ app.add_middleware(
     ],
     allow_credentials=False,
     allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
+    allow_headers=["Content-Type"], #
 )
 
 
@@ -37,8 +37,8 @@ def health():
     """Small endpoint to confirm that the local service is running."""
     return {"status": "ok", "service": "food-rescue-recommender"}
 
-
-@app.post("/recommendations")
-def recommendations(request: RecommendationRequest):
-    """Rank available donations for one charity using transparent rules."""
-    return recommend(request)
+# endpoint
+@app.post("/agent/run")
+def agent_run(percept: dict = Body(...)):
+   
+    return agent_function(percept)

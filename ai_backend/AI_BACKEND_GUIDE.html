@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#173f32">
+    <title>دليل ai_backend | AI Food Rescue</title>
+    <style>
+        :root {
+            --ink: #18352c;
+            --muted: #52685f;
+            --leaf: #17684d;
+            --deep: #124b39;
+            --mint: #e8f1e8;
+            --paper: #f7f6ef;
+            --white: #fffefa;
+            --line: #d5dfd4;
+            --gold: #c48735;
+            --code: #142a25;
+            font: 16px/1.8 system-ui, "Segoe UI", Tahoma, sans-serif
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 90px
+        }
+
+        body {
+            margin: 0;
+            background: var(--paper);
+            color: var(--ink)
+        }
+
+        button,
+        input {
+            font: inherit
+        }
+
+        button,
+        a {
+            cursor: pointer
+        }
+
+        .skip {
+            position: absolute;
+            top: -5rem;
+            right: 1rem;
+            z-index: 9;
+            padding: .6rem 1rem;
+            background: var(--deep);
+            color: white
+        }
+
+        .skip:focus {
+            top: 1rem
+        }
+
+        .top {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: #f7f6eff2;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--line)
+        }
+
+        .topin {
+            max-width: 1400px;
+            margin: auto;
+            padding: .6rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem
+        }
+
+        .brand {
+            font-weight: 800;
+            white-space: nowrap
+        }
+
+        .mark {
+            display: inline-grid;
+            place-items: center;
+            width: 2rem;
+            height: 2rem;
+            margin-left: .4rem;
+            background: var(--leaf);
+            color: white;
+            border-radius: 7px
+        }
+
+        .tools {
+            margin-inline-start: auto;
+            display: flex;
+            gap: .5rem;
+            align-items: center
+        }
+
+        .tools button {
+            border: 1px solid var(--line);
+            background: var(--white);
+            border-radius: 8px;
+            padding: .4rem .7rem;
+            color: var(--ink)
+        }
+
+        button:hover {
+            border-color: var(--leaf) !important;
+            background: var(--mint) !important
+        }
+
+        .state {
+            font-size: .8rem;
+            color: var(--muted)
+        }
+
+        button:focus-visible,
+        a:focus-visible,
+        input:focus-visible,
+        summary:focus-visible {
+            outline: 3px solid var(--gold);
+            outline-offset: 2px
+        }
+
+        .layout {
+            max-width: 1400px;
+            margin: auto;
+            padding: 1.5rem;
+            display: grid;
+            grid-template-columns: 240px minmax(0, 820px);
+            gap: 2rem;
+            justify-content: center;
+            direction: ltr
+        }
+
+        .side {
+            direction: rtl;
+            position: sticky;
+            top: 80px;
+            align-self: start;
+            border-left: 1px solid var(--line);
+            padding-left: .7rem
+        }
+
+        .side small {
+            color: var(--muted);
+            padding: .4rem
+        }
+
+        .toc {
+            display: grid;
+            gap: .15rem
+        }
+
+        .toc a {
+            padding: .38rem .6rem;
+            border-radius: 6px;
+            text-decoration: none;
+            color: var(--muted);
+            font-size: .9rem
+        }
+
+        .toc a:hover,
+        .toc a[aria-current] {
+            background: var(--mint);
+            color: var(--deep)
+        }
+
+        main {
+            direction: rtl;
+            min-width: 0
+        }
+
+        .hero {
+            background: var(--deep);
+            color: #f5f5e9;
+            padding: clamp(1.5rem, 4vw, 3rem);
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 1.3rem;
+            box-shadow: 0 16px 42px #19372b14
+        }
+
+        .hero:after {
+            content: "";
+            position: absolute;
+            left: -3rem;
+            bottom: -5rem;
+            width: 13rem;
+            height: 13rem;
+            border: 1px solid #ffffff42;
+            border-radius: 50%;
+            box-shadow: 0 0 0 24px #ffffff09, 0 0 0 48px #ffffff08
+        }
+
+        .hero small {
+            color: #cbd9ce
+        }
+
+        .hero h1 {
+            font-size: clamp(2rem, 5vw, 3.4rem);
+            line-height: 1.22;
+            max-width: 16ch;
+            margin: .5rem 0 1rem;
+            letter-spacing: -.03em
+        }
+
+        .hero p {
+            max-width: 65ch;
+            color: #e1e9dc
+        }
+
+        .tags {
+            display: flex;
+            gap: .5rem;
+            flex-wrap: wrap
+        }
+
+        .tag {
+            border: 1px solid #ffffff40;
+            border-radius: 30px;
+            padding: .15rem .7rem;
+            font-size: .82rem
+        }
+
+        .search {
+            margin: 1rem 0;
+            display: flex;
+            gap: .7rem;
+            align-items: center
+        }
+
+        .search input {
+            flex: 1;
+            min-width: 0;
+            padding: .7rem 1rem;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--white)
+        }
+
+        .hint {
+            font-size: .8rem;
+            color: var(--muted)
+        }
+
+        .intro {
+            padding: 1rem 1.2rem;
+            border: 1px solid var(--line);
+            background: var(--white);
+            border-radius: 10px;
+            margin-bottom: 2rem
+        }
+
+        .intro b {
+            color: var(--deep)
+        }
+
+        section {
+            margin: 0 0 2rem;
+            scroll-margin-top: 90px
+        }
+
+        .head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 1rem;
+            border-bottom: 1px solid var(--line);
+            padding-bottom: .5rem;
+            margin-bottom: 1rem
+        }
+
+        .head h2 {
+            font-size: 1.5rem;
+            margin: 0
+        }
+
+        .head small {
+            color: var(--muted)
+        }
+
+        .prose {
+            max-width: 72ch
+        }
+
+        .prose p {
+            margin: .5rem 0
+        }
+
+        .prose ul,
+        .member ul {
+            padding-right: 1.25rem
+        }
+
+        .note {
+            margin: .9rem 0;
+            padding: .8rem 1rem;
+            border: 1px solid #e4d5b6;
+            background: #f0eadb;
+            border-radius: 8px;
+            color: #47391f
+        }
+
+        .info {
+            background: var(--mint);
+            border-color: var(--line);
+            color: var(--ink)
+        }
+
+        .warn {
+            background: #fff0e8;
+            border-color: #efd2bf
+        }
+
+        .file {
+            padding: .75rem 0;
+            border-bottom: 1px solid var(--line)
+        }
+
+        .file:last-child {
+            border: 0
+        }
+
+        .file strong {
+            display: block
+        }
+
+        .file code,
+        code {
+            direction: ltr;
+            unicode-bidi: isolate;
+            font-family: Consolas, monospace
+        }
+
+        .file code {
+            background: var(--mint);
+            padding: .1rem .3rem;
+            border-radius: 4px
+        }
+
+        .flow {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: .7rem
+        }
+
+        .step {
+            padding: .75rem;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--white)
+        }
+
+        .step b {
+            color: var(--leaf)
+        }
+
+        .step span {
+            display: block;
+            color: var(--muted);
+            font-size: .9rem
+        }
+
+        .member {
+            background: var(--white);
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            padding: 1.1rem 1.2rem;
+            margin: 1rem 0;
+            transition: transform .22s, border-color .22s
+        }
+
+        .member:hover {
+            transform: translateY(-2px);
+            border-color: #a8c3ab
+        }
+
+        .membertop {
+            display: flex;
+            align-items: center;
+            gap: .7rem
+        }
+
+        .num {
+            width: 2.1rem;
+            height: 2.1rem;
+            flex: none;
+            display: grid;
+            place-items: center;
+            background: var(--mint);
+            color: var(--deep);
+            font-weight: 800;
+            border-radius: 7px
+        }
+
+        .member h3 {
+            margin: 0;
+            font-size: 1.1rem
+        }
+
+        .meta {
+            margin-inline-start: auto;
+            font-size: .78rem;
+            color: var(--muted)
+        }
+
+        .member p {
+            margin: .6rem 0
+        }
+
+        .code {
+            direction: ltr;
+            text-align: left;
+            overflow: auto;
+            white-space: pre;
+            background: var(--code);
+            color: #e9f1ea;
+            border-radius: 8px;
+            padding: .8rem 1rem;
+            font: .84rem/1.65 Consolas, monospace
+        }
+
+        .member details {
+            border-top: 1px solid var(--line);
+            padding-top: .6rem;
+            margin-top: .6rem
+        }
+
+        .member summary {
+            cursor: pointer;
+            color: var(--deep);
+            font-weight: 700
+        }
+
+        .actions {
+            display: flex;
+            gap: .5rem;
+            margin-top: .7rem
+        }
+
+        .listen,
+        .stop {
+            border: 1px solid var(--line);
+            border-radius: 7px;
+            padding: .35rem .7rem
+        }
+
+        .listen {
+            background: var(--leaf);
+            color: white;
+            border-color: var(--leaf)
+        }
+
+        .stop {
+            background: var(--white);
+            color: var(--ink)
+        }
+
+        footer {
+            border-top: 1px solid var(--line);
+            padding: 1rem 0 2rem;
+            color: var(--muted);
+            font-size: .88rem
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(12px);
+            transition: opacity .55s ease, transform .55s cubic-bezier(.16, 1, .3, 1)
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: none
+        }
+
+        [hidden] {
+            display: none !important
+        }
+
+        @media(max-width:850px) {
+            .layout {
+                grid-template-columns: 1fr;
+                padding: 1rem
+            }
+
+            .side {
+                position: static;
+                border: 1px solid var(--line);
+                border-radius: 9px;
+                background: var(--white);
+                padding: .65rem
+            }
+
+            .toc {
+                grid-template-columns: repeat(2, 1fr)
+            }
+        }
+
+        @media(max-width:560px) {
+            body {
+                font-size: 15px
+            }
+
+            .layout {
+                padding: .7rem
+            }
+
+            .flow {
+                grid-template-columns: 1fr
+            }
+
+            .head h2 {
+                font-size: 1.28rem
+            }
+
+            .hint {
+                display: none
+            }
+
+            .state {
+                display: none
+            }
+
+            .member {
+                padding: .9rem
+            }
+
+            .meta {
+                font-size: .7rem
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+
+            *,
+            *:before,
+            *:after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important
+            }
+
+            .reveal {
+                opacity: 1;
+                transform: none
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <a class="skip" href="#main">انتقل إلى الشرح</a>
+    <header class="top">
+        <div class="topin">
+            <div class="brand"><span class="mark" aria-hidden="true">ز</span>AI Food Rescue</div>
+            <div class="tools"><span id="state" class="state" role="status" aria-live="polite">الشرح مكتوب
+                    وصوتي</span><button id="stop-all" type="button">إيقاف الصوت</button></div>
+        </div>
+    </header>
+    <div class="layout">
+        <aside class="side" aria-label="فهرس الدليل"><small>محتويات الدليل</small>
+            <nav class="toc">
+                <a href="#overview">نظرة عامة</a><a href="#files">ملفات المجلد</a><a href="#flow">مسار الطلب</a><a
+                    href="#team">الأعضاء الثمانية</a><a href="#limits">حدود النظام</a><a href="#demo">المناقشة</a>
+            </nav>
+        </aside>
+        <main id="main">
+            <header class="hero reveal"><small>دليل قراءة الكود · الإصدار التعليمي</small>
+                <h1>ما الذي يحدث داخل ai_backend؟</h1>
+                <p>شرح عربي لكل ملف، ثم تتبع الكود من وصول الطلب حتى ترتيب التبرعات. قُسمت مسؤولية الشرح على ثمانية
+                    أعضاء، مع نص وقراءة صوتية اختيارية من جهازك.</p>
+                <div class="tags"><span class="tag">عربي RTL</span><span class="tag">ملف مستقل</span><span
+                        class="tag">بلا مكتبات خارجية</span><span class="tag">ثمانية أجزاء</span></div>
+            </header>
+            <div class="search"><input id="search" type="search" aria-label="ابحث في الدليل"
+                    placeholder="ابحث عن ملف أو دالة أو مفهوم"><span class="hint">تظهر الأقسام المطابقة فقط</span></div>
+            <div class="intro reveal"><b>الوصف الدقيق:</b> هذا وكيل قائم على الهدف يحل مشكلة اختيار التبرع باستخدام بحث Greedy Best-First Search. يحسب درجة توافق تفسيرية بقواعد نقاط ثابتة، ولا يتعلم من البيانات.
+            </div>
+            <section id="overview" class="reveal searchable">
+                <div class="head">
+                    <h2>نظرة عامة على المجلد</h2><small>الفكرة قبل السطور</small>
+                </div>
+                <div class="prose">
+                    <p>تقرأ الواجهة التبرعات من Supabase بعد دخول الجمعية، وتبني إدراكًا يحوي احتياجها والتبرعات المتاحة ووقت التنفيذ ومسافات Dijkstra إن توفرت. يحدّث الوكيل الحالة، يصوغ الهدف والمشكلة، يتحقق من كل مرشح، ثم يستخدم طابور OPEN/CLOSED لترتيب التبرعات المناسبة.</p>
+                    <p>الدالة <code>_score</code> تحسب درجة توافق بقواعد واضحة. يحولها البحث إلى كلفة إرشادية <code>h(n)=100-score</code>؛ الدرجة الأعلى تعني قيمة h أصغر وأولوية عرض أعلى.</p>
+                    <div class="note info">الوكيل يخطط ويقترح فقط؛ لا يكتب إلى Supabase ولا يرسل طلب استلام من تلقاء نفسه. الدرجة ليست احتمال نجاح ولا حكمًا على سلامة الطعام.</div>
+                </div>
+            </section>
+            <section id="files" class="reveal searchable">
+                <div class="head">
+                    <h2>كل ملف في ai_backend</h2><small>وظيفته وعلاقته بالبقية</small>
+                </div>
+                <div class="file"><strong><code>app.py</code> — بوابة خدمة الويب</strong>ينشئ تطبيق FastAPI ونقطتي <code>/health</code> لفحص الخدمة و<code>/agent/run</code> لتشغيل الوكيل.</div>
+                <div class="file"><strong><code>agent.py</code> — الوكيل القائم على الهدف</strong>يحّول الإدراك إلى حالة، يصوغ الهدف والمشكلة، يتحقق من المرشحين، يشغل GBFS، يختبر الوصول للهدف ويختار الإجراء النهائي.</div>
+                <div class="file"><strong><code>recommendation.py</code> — قواعد التقييم</strong>توحيد الوقت وحساب نقاط الكمية والانتهاء والمسافة والأولوية؛ يستخدم الوكيل <code>_score</code> لكل مرشح صالح.</div>
+                <div class="file"><strong><code>tests/test_agent.py</code> — اختبارات الوكيل</strong>تغطي ترتيب المرشحين والتحقق من الحالات والتواريخ والوحدات والهدف والإجراء والبيانات غير الصالحة.</div>
+                <div class="file"><strong><code>sample_agent_percept.json</code> — مثال يدوي</strong>يلصق في صفحة توثيق API لاختبار شكل الإدراك. ليس مصدر بيانات التشغيل ولا قاعدة بيانات.
+                </div>
+                <div class="file"><strong><code>requirements.txt</code> — حزم Python</strong>يسجل FastAPI لإنشاء API
+                    وUvicorn لتشغيل خادم التطوير. تنزيل الحزم يحتاج الإنترنت أول مرة؛ وبعد تثبيتها يعمل محليًا.</div>
+                <div class="file"><strong><code>README.md</code> — دليل التشغيل</strong>يعرض التثبيت والتشغيل، عناوين
+                    التجربة، مراحل الاستدلال، والربط مع الموقع والمسافة التعليمية.</div>
+                <details>
+                    <summary>تشغيل الخدمة محليًا من PowerShell</summary>
+                    <p>افتح الطرفية داخل ai_backend. أنشئ البيئة الافتراضية مرة واحدة، ثم ثبت الحزم عند أول إعداد،
+                        وبعدها شغّل الخادم المحلي:</p>
+                    <pre class="code"><code>py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m uvicorn app:app --reload --host 127.0.0.1 --port 8000</code></pre>
+                    <p>افتح <code>http://127.0.0.1:8000/docs</code> لتجربة API
+                        و<code>http://127.0.0.1:8000/health</code> لفحص تشغيلها. يلزم الإنترنت لتنزيل الحزم عند عدم
+                        تثبيتها مسبقًا؛ اتصال الخدمة بعد ذلك محلي.</p>
+                </details>
+            </section>
+            <section id="flow" class="reveal searchable">
+                <div class="head">
+                    <h2>رحلة البيانات من الموقع للنتيجة</h2><small>اتبع المراحل</small>
+                </div>
+                <div class="flow">
+                    <div class="step"><b>١ · واجهة الموقع</b><span>ترسل احتياجات الجمعية والتبرعات وبياناتها.</span>
+                    </div>
+                    <div class="step"><b>٢ · FastAPI</b><span>يستقبل إدراك JSON ويحوّله إلى قاموس للوكيل.</span></div>
+                    <div class="step"><b>٣ · الحالة والهدف</b><span>ينشئ الوكيل حالة عمل ويصوغ هدف الجمعية.</span></div>
+                    <div class="step"><b>٤ · التحقق</b><span>يستبعد المنتهي وغير المتاح وغير المطابق للنوع والوحدة.</span></div>
+                    <div class="step"><b>٥ · البحث GBFS</b><span>يرتب المرشحين في OPEN ويسحب الأفضل إلى CLOSED.</span></div>
+                    <div class="step"><b>٦ · الإجراء</b><span>يعيد التوصيات؛ والواجهة تطلب تأكيدًا قبل تسجيل الطلب.</span></div>
+                </div>
+                <div class="note">حسب README، الواجهة تحسب المسافة بخوارزمية Dijkstra على شبكة تعليمية بقنا ثم ترسلها في
+                    <code>distance_km</code>. حساب المسافة ليس داخل خدمة Python.</div>
+            </section>
+            <section id="team" class="reveal">
+                <div class="head">
+                    <h2>تقسيم الشرح على ثمانية أعضاء</h2><small>مسؤولية متوازنة حسب مراحل النظام</small>
+                </div>
+                <p class="prose">التقسيم حسب مسؤولية الفهم والعرض، لا مجرد عدد السطور. كل عضو يشرح وحدة متكاملة ويجهز
+                    مثالًا قصيرًا. استبدل أرقام الأعضاء بأسمائهم قبل المناقشة إذا أردت.</p>
+                <article class="member searchable" data-narration>
+                    <div class="membertop"><span class="num">١</span>
+                        <h3>عقد الإدراك وواجهة الخدمة</h3><span class="meta">app.py + percept</span>
+                    </div>
+                    <p><b>هدف العضو:</b> شرح رحلة البيانات من حساب الجمعية في Supabase إلى طلب Python والرد الذي تعرضه
+                        الواجهة. هذا جزء الربط الأهم، وليس مجرد شرح أسماء الملفات.</p>
+                    <details open>
+                        <summary>١. شكل إدراك الوكيل — ما معنى كل حقل؟</summary>
+                        <p>الواجهة ترسل كائن <code>percept</code> إلى <code>/agent/run</code>. بداخله <code>charity</code> لهوية الجمعية وموقعها الاختياري، و<code>need</code> وفيه فئة الطعام والكمية والوحدة والأولوية.</p>
+                        <p><code>donations</code> قائمة التبرعات المتاحة، وكل سجل فيه المعرّف العام والداخلي والعنوان والفئة والكمية والوحدة وموعد الانتهاء والحالة ومسافة الطريق إن وجدت. <code>timestamp</code> يثبت وقت تكوين الإدراك، و<code>limit</code> يحدد عدد النتائج، أما <code>selected_donation_id</code> فيرسل عند إعادة التحقق قبل التأكيد.</p>
+                        <p>المسار يستقبل قاموسًا عبر <code>Body(...)</code>؛ لذلك ينفذ <code>update_state</code> و<code>_build_need</code> التحقق يدويًا. القيم الخاطئة تتحول إلى طلب معلومات أو سبب استبعاد ضمن نتيجة الوكيل.</p>
+                        <ul>
+                            <li><code>str</code> نص، و<code>float</code> رقم قد يحتوي على كسر، و<code>int</code> عدد صحيح. أما <code>| None</code> فتعني أن القيمة اختيارية.</li>
+                            <li><code>_build_need</code> يشترط فئة ووحدة غير فارغتين، وكمية موجبة، وأولوية صحيحة من ١ إلى ٥.</li>
+                            <li>لا توجد نماذج Pydantic لمسار الوكيل الجديد؛ يتحقق الوكيل بنفسه من الإدراك ولا يتصل بقاعدة البيانات.</li>
+                        </ul>
+                    </details>
+                    <details open>
+                        <summary>٢. app.py — تفكيك الكود سطرًا ومهمةً</summary>
+                        <ul>
+                            <li>استيراد <code>Body</code> لقراءة الإدراك في جسم HTTP، و<code>FastAPI</code> لإنشاء API، و<code>CORSMiddleware</code> لضبط اتصال المتصفح.</li>
+                            <li>استيراد <code>agent_function</code> من <code>agent.py</code>؛ هكذا تفصل بوابة الويب عن منطق الوكيل.</li>
+                            <li>إنشاء <code>app</code> بعنوان ووصف وإصدار يظهرون في <code>/docs</code>؛ هذه معلومات تعريفية ولا تغيّر الحساب.</li>
+                            <li>إعداد CORS لعناوين Live Server المعروفة، والسماح بـGET وPOST ورأس
+                                <code>Content-Type</code>. هذا يتيح الاتصال بين منفذي الموقع والخادم؛ لكنه ليس تسجيل
+                                دخول ولا بديلًا عن صلاحيات Supabase.</li>
+                            <li><code>GET /health</code> يعيد حالة بسيطة للتأكد أن Python يعمل.</li>
+                            <li><code>POST /agent/run</code> يستقبل الإدراك المطلوب في <code>Body(...)</code>، ثم ينادي <code>agent_function(percept)</code> ويعيد الهدف والإجراء والتوصيات.</li>
+                        </ul>
+                        <p><b>تفكيك إعداد CORS:</b> <code>allow_origins</code> قائمة عناوين التطوير المسموح لها، وليس كل مواقع الإنترنت؛ <code>allow_credentials=False</code> يعني أن خدمة Python لا تستقبل ملفات تعريف دخول Supabase؛ <code>allow_methods</code> يقصر الطلبات على القراءة والإرسال؛ و<code>allow_headers</code> يسمح برأس نوع المحتوى. تسجيل دخول Supabase يبقى في الواجهة.</p>
+                        <p><b>تفكيك مسار الوكيل:</b> <code>@app.post</code> يربط الدالة بعنوان POST. الوسيط <code>percept</code> قاموس الإدراك، و<code>Body(...)</code> يجعله مطلوبًا في جسم الطلب، ثم تمرره الدالة إلى برنامج الوكيل.</p>
+                        <pre class="code"><code>@app.post("/agent/run")
+def agent_run(percept: dict = Body(...)):
+    return agent_function(percept)</code></pre>
+                        <p>FastAPI يستقبل JSON المنقول في HTTP ويحوّله إلى قاموس Python. لا يفتح ملف المثال؛ المثال يُستخدم يدويًا فقط في /docs.</p>
+                    </details>
+                    <details open>
+                        <summary>٣. كيف يصل إلى قاعدة البيانات؟ وما علاقة JSON؟</summary>
+                        <ol>
+                            <li>بعد تسجيل الدخول الحقيقي، <code>js/script.js</code> ينفذ
+                                <code>loadRemoteData()</code> ويقرأ جدول التبرعات والطلبات من Supabase باستخدام جلسة
+                                المستخدم وسياسات RLS.</li>
+                            <li>عند طلب التوصيات يعيد الموقع قراءة Supabase لتحديث الحالات، ثم يبني إدراكًا يشمل التبرعات المتاحة؛ الوكيل هو من يتحقق من الانتهاء والفئة والوحدة.</li>
+                            <li>يرسل الموقع الإدراك إلى خدمة Python على <code>127.0.0.1:8000/agent/run</code>. تُرسل
+                                البيانات بصيغة JSON داخل طلب HTTP؛ هذه صيغة نقل بين برنامجين وليست قراءة
+                                <code>sample_agent_percept.json</code> أو <code>database/db.json</code>.</li>
+                            <li>الدخول التجريبي المحلي لا يستخدم Supabase؛ لذلك يتوقف زر AI فيه ويطلب تسجيل الدخول بحساب
+                                الجمعية الحقيقي.</li>
+                        </ol>
+                        <div class="note info">القاعدة تبقى في Supabase. يحتاج الموقع إلى الإنترنت للوصول إلى Supabase المستضاف، بينما تعمل خدمة Python محليًا. ملفات الأمثلة للتجربة اليدوية من صفحة /docs فقط، و<code>database/db.json</code> نسخة تصدير وليسا مصدر تشغيل مساعد
+                            التوصية في الموقع.</div>
+                    </details>
+                    <details>
+                        <summary>٤. نص قصير للمناقشة عن العضو الأول</summary>
+                        <p>«تتصل الواجهة بـSupabase بجلسة الجمعية وسياسات RLS، وتحدّث البيانات قبل التشغيل. ترسل الإدراك إلى <code>/agent/run</code>؛ يستدعي FastAPI الدالة <code>agent_function</code>، والوكيل يصوغ الهدف والمشكلة ويتحقق من المرشحين ويشغل GBFS. Python لا يقرأ ملف JSON ولا يتصل مباشرة بقاعدة البيانات. يعيد الوكيل اقتراحًا فقط، ولا ينشئ طلب الاستلام قبل تأكيد الجمعية من الواجهة.»</p>
+                    </details>
+                    <div class="actions"><button class="listen" type="button">استمع لهذا الجزء</button><button
+                            class="stop" type="button">إيقاف</button></div><span class="narration" hidden>العضو الأول
+                        يشرح بوابة FastAPI وعقد إدراك الوكيل. يتضمن الإدراك charity لهوية الجمعية وموقعها الاختياري، وneed للفئة والكمية والوحدة والأولوية، وdonations لقائمة التبرعات المتاحة. كل تبرع يحمل معرفًا وعنوانًا وفئة وكمية ووحدة ووقت انتهاء وحالة ومسافة اختيارية. timestamp يحدد وقت الإدراك، وlimit يحدد أقصى عدد نتائج، وselected donation id يستخدم لإعادة التحقق. بعد تسجيل الدخول الحقيقي، يقرأ ملف الجافاسكريبت التبرعات من Supabase
+                        عبر جلسة المستخدم وسياسات RLS. وعند الضغط على التوصيات يحدث القراءة مرة أخرى حتى لا يستخدم
+                        بيانات قديمة، ثم يرسل التبرعات المتاحة. الوكيل يتحقق من الانتهاء والفئة والوحدة. ترسل البيانات
+                        بصيغة JSON داخل HTTP وليست من ملف JSON. في app.py ننشئ FastAPI ونحدد CORS لعناوين الموقع، ثم نعرف health لفحص الخدمة وagent run لاستقبال الإدراك واستدعاء agent_function. CORS يسمح بالاتصال ولا يعني تسجيل دخول. Python لا يتصل بـSupabase ولا يكتب إليه. الوكيل يعيد اقتراحًا، وتؤكد الجمعية الطلب من الواجهة.</span>
+                </article>
+                <article class="member searchable" data-narration>
+                    <div class="membertop"><span class="num">٢</span>
+                        <h3>الإدراك وتحويله إلى حالة</h3><span class="meta">Candidate · AgentState · update_state</span>
+                    </div>
+                    <p><code>update_state</code> تستقبل الإدراك القادم من الواجهة وتبني حالة مستقلة لكل تشغيل. <code>AgentState</code> يحفظ الوقت والجمعية والاحتياج والمرشحين والأخطاء والتتبع. كل <code>Candidate</code> يمثل تبرعًا واحدًا ويبدأ بحالة <code>pending</code>.</p>
+                    <p>الدوال المساعدة تنظف النصوص والأرقام والتاريخ. <code>_parse_datetime</code> يفهم ISO ويرد التوقيت إلى UTC، و<code>_number</code> يرفض القيم غير الرقمية وغير المحدودة، و<code>_as_dict</code> يقبل القواميس التي يرسلها هذا المسار.</p>
+                    <pre class="code"><code>state = AgentState(
+    now=now, need=need, candidates=candidates, ...
+)
+state.trace.append("استلم الوكيل التبرعات")</code></pre>
+                    <p>هذه حالة عمل مؤقتة داخل الذاكرة، وليست جدولًا ولا تحديثًا في قاعدة البيانات.</p>
+                    <div class="actions"><button class="listen" type="button">استمع لهذا الجزء</button><button
+                            class="stop" type="button">إيقاف</button></div><span class="narration" hidden>العضو الثاني
+                        يشرح حالة الوكيل. update_state تستقبل الإدراك، وتقرأ الجمعية والاحتياج والتبرعات والوقت. تنشئ Candidate لكل تبرع وAgentState لتجميعها. الدوال المساعدة تنظف النصوص والأرقام والتواريخ وتوحد الوقت إلى UTC. trace سجل داخل الذاكرة لتوضيح المراحل، وليس سجل قاعدة بيانات.</span>
+                </article>
+                <article class="member searchable" data-narration>
+                    <div class="membertop"><span class="num">٣</span>
+                        <h3>صياغة الهدف والمشكلة</h3><span class="meta">formulate_goal · formulate_problem</span>
+                    </div>
+                    <p><code>formulate_goal</code> يصف المطلوب: إيجاد تبرعات متاحة وغير منتهية تطابق نوع الطعام ووحدته ثم ترتيبها. إذا كانت الحاجة ناقصة يعلن أن الهدف غير قابل للتحقيق بعد ويحدد ما يلزم استكماله.</p>
+                    <p><code>formulate_problem</code> يكتب مكونات المسألة الخمسة: الحالة الابتدائية، الأفعال، نموذج الانتقال، اختبار الهدف، وكلفة المسار. ويفصل مسألة الطريق الفرعية التي تحلها Dijkstra في المتصفح.</p>
+                    <pre class="code"><code>goal_test = "وجود تبرع صالح واحد على الأقل"
+path_cost = "درجة التوافق أو مسافة الطريق"</code></pre>
+                    <p>درجة التوافق ومسافة الطريق مقياسان مختلفان؛ الأولى للترتيب والثانية طول مسار بالمتر أو كيلومتر.</p>
+                    <div class="actions"><button class="listen" type="button">استمع لهذا الجزء</button><button
+                            class="stop" type="button">إيقاف</button></div><span class="narration" hidden>العضو الثالث
+                        يشرح العضو الثالث هدف الوكيل ومشكلته. الهدف إيجاد التبرعات المتاحة وغير المنتهية المطابقة للفئة والوحدة ثم ترتيبها. formulate problem يصف الحالة الأولية والأفعال ونموذج الانتقال واختبار الهدف وكلفة المسار. ويشرح أن Dijkstra تحل مسألة طريق منفصلة في المتصفح. درجة التوافق ليست هي طول الطريق.</span>
+                </article>
+                <article class="member searchable" data-narration>
+                    <div class="membertop"><span class="num">٤</span>
+                        <h3>التحقق من أهلية التبرع</h3><span class="meta">_validate · Candidate lifecycle</span>
+                    </div>
+                    <p><code>_validate</code> يفحص كل مرشح: وجود معرّف وعنوان، حالة available، كمية موجبة، فئة ووحدة، تاريخ صالح ومستقبلي، ثم تطابق الفئة والوحدة مع حاجة الجمعية. عند الفشل ينقله إلى <code>rejected</code> ويكتب سببًا مفهومًا بدل إسقاطه بصمت.</p>
+                    <p>المرشح المقبول ينتقل إلى <code>validated</code> ثم يجهز بياناته الموحّدة لحساب الدرجة. حالة التبرع في قاعدة البيانات لا تتغير؛ دورة الحالات داخل Candidate تخص تشغيل الخوارزمية فقط.</p>
+                    <div class="actions"><button class="listen" type="button">استمع لهذا الجزء</button><button
+                            class="stop" type="button">إيقاف</button></div><span class="narration" hidden>العضو الرابع
+                        يشرح التحقق. يفحص _validate معرّف التبرع والعنوان والحالة والكمية والفئة والوحدة وتاريخ الانتهاء. إذا فشل شرط ينتقل المرشح إلى rejected مع سبب واضح. إذا نجحت كلها ينتقل إلى validated. هذه انتقالات في الذاكرة فقط ولا تغير Supabase.</span>
+                </article>
+                <article class="member searchable" data-narration>
+                    <div class="membertop"><span class="num">٥</span>
+                        <h3>حساب درجة التوافق</h3><span class="meta">_score · _quantity_points · _expiry_points · _distance_points</span>
+                    </div>
+                    <p>في <code>recommendation.py</code> يعطي تطابق النوع ٣٥ نقطة. <code>_quantity_points</code> يصل إلى ٢٥ بحسب تقارب الكمية مع المطلوب، و<code>_expiry_points</code> يصل إلى ٢٠ بحسب قرب الانتهاء. <code>_distance_points</code> يصل إلى ١٥ عند توفر مسافة، ثم تضاف أولوية من ١ إلى ٥.</p>
+                    <pre class="code"><code>score = 35 + quantity_points
+      + expiry_points + distance_points
+      + need.priority</code></pre>
+                    <div class="note info">هذه معادلة نقاط حتمية قابلة للشرح. الدرجة ٨٠ لا تعني احتمال نجاح ٨٠٪.</div>
+                    <div class="actions"><button class="listen" type="button">استمع لهذا الجزء</button><button
+                            class="stop" type="button">إيقاف</button></div><span class="narration" hidden>العضو الخامس
+                        يشرح العضو الخامس معادلة التقييم. تعطى مطابقة النوع ٣٥ نقطة، ويحسب تقارب الكمية حتى ٢٥، ووقت الانتهاء حتى ٢٠، والمسافة حتى ١٥ إذا وجدت، وتضاف أولوية الاحتياج من واحد إلى خمسة. هذه قواعد ثابتة اختارها الفريق وليست أوزانًا تعلمها نموذج.</span>
+                </article>
+                <article class="member searchable" data-narration>
+                    <div class="membertop"><span class="num">٦</span>
+                        <h3>بحث Greedy Best-First Search</h3><span class="meta">search · heapq · OPEN · CLOSED</span>
+                    </div>
+                    <p>بعد التحقق وحساب الدرجة، يضع <code>search</code> كل مرشح صالح في طابور أولوية <code>open_queue</code>، وهو OPEN في مصطلح البحث. قيمة الأولوية هي <code>h(n)=100-score</code>؛ لذا يسحب الطابور أصغر h، أي أعلى درجة توافق.</p>
+                    <p>كل مرشح مسحوب ينتقل إلى CLOSED. مجموعة <code>closed</code> تمنع إضافة المعرف نفسه مرتين. عند تساوي h يحسم الترتيب بموعد الانتهاء الأقرب ثم المسافة الأقصر.</p>
+                    <div class="actions"><button class="listen" type="button">استمع لهذا الجزء</button><button
+                            class="stop" type="button">إيقاف</button></div><span class="narration" hidden>العضو السادس
+                        يشرح GBFS. المرشحين الصالحين يدخلون طابور OPEN بقاعدة h تساوي مئة ناقص درجة التوافق. يسحب الطابور القيمة الأصغر أولًا، أي الدرجة الأعلى، وينقلها إلى CLOSED. بعد إفراغ OPEN تخرج القائمة مرتبة، والتعادل يحسم بالانتهاء ثم المسافة. Dijkstra ما زالت مسؤولة عن حساب مسافة الطريق فقط.</span>
+                </article>
+                <article class="member searchable" data-narration>
+                    <div class="membertop"><span class="num">٧</span>
+                        <h3>اختبار الهدف واختيار الإجراء</h3><span class="meta">goal_test · select_action</span>
+                    </div>
+                    <p><code>goal_test</code> يتحقق من وجود عنصر واحد على الأقل في النتائج. <code>select_action</code> يعالج الحالات: احتياج ناقص ← طلب معلومات؛ لا مرشحين صالحين ← لا توجد تبرعات مناسبة؛ نتائج صالحة ← عرض توصيات؛ ومعرف تبرع اختاره المستخدم وما زال صالحًا ← طلب تأكيد.</p>
+                    <div class="note">الإجراء <code>ask_user_for_confirmation</code> لا يرسل طلبًا. هو إشارة للواجهة بأن التبرع المختار ما زال يطابق الشروط.</div>
+                    <div class="actions"><button class="listen" type="button">استمع لهذا الجزء</button><button
+                            class="stop" type="button">إيقاف</button></div><span class="narration" hidden>العضو السابع
+                        يشرح اختبار الهدف واختيار الفعل. goal_test يسأل هل يوجد تبرع مناسب واحد أو أكثر. بعد ذلك يختار select_action طلب معلومات إذا كانت الحاجة غير مكتملة، أو لا توجد تبرعات مناسبة، أو عرض التوصيات، أو طلب تأكيد إذا اختار المستخدم معرفًا صالحًا. كل هذه أفعال مقترحة للواجهة وليست أوامر كتابة لقاعدة البيانات.</span>
+                </article>
+                <article class="member searchable" data-narration>
+                    <div class="membertop"><span class="num">٨</span>
+                        <h3>تشغيل الوكيل وربطه بالواجهة</h3><span class="meta">run · agent_function · /agent/run</span>
+                    </div>
+                    <ul>
+                        <li><code>run</code> يستدعي المراحل بالترتيب ويكوّن ملخص الحالة والهدف ونتيجة البحث والإجراء والرسالة.</li>
+                        <li>كل توصية تحمل المعرف العام والداخلي والدرجة والأسباب والمسافة ومعلومة المسار.</li>
+                        <li><code>agent_function(percept)</code> هو الغلاف العام الذي يستدعي كائن الوكيل ويعيد النتيجة.</li>
+                        <li>واجهة الموقع ترسل الإدراك إلى <code>/agent/run</code>، وتعرض التوصيات وأسباب الاستبعاد.</li>
+                        <li>زر طلب الاستلام يعيد تحديث Supabase ويتحقق من الوكيل مرة ثانية، ثم يطلب تأكيدًا قبل استخدام <code>requestDonation</code>.</li>
+                        <li>لا يكتب الوكيل إلى قاعدة البيانات ولا ينشئ طلبًا دون فعل الجمعية.</li>
+                    </ul>
+                    <p>الوكيل هو مسار التوصية الوحيد. ملف المثال للاختبار اليدوي في /docs فقط، والموقع الفعلي يقرأ من Supabase.</p>
+                    <div class="actions"><button class="listen" type="button">استمع لهذا الجزء</button><button
+                            class="stop" type="button">إيقاف</button></div><span class="narration" hidden>العضو الثامن
+                        يشرح member 8 نقطة دخول الوكيل. run ينسق الخطوات ويجمع المخرجات، ثم agent_function تقدم واجهة واحدة لاستدعاء البرنامج. app.py يربط هذه الواجهة بـagent run. في الواجهة نحول الرد إلى هدف وإجراء ونتائج وأسباب الاستبعاد. عند الضغط على زر الطلب نقرأ Supabase من جديد ونسأل الوكيل هل الاختيار ما زال صالحًا. بعد ذلك تظهر نافذة تأكيد، وفقط بعد الموافقة نستدعي مسار إنشاء الطلب. ملفات JSON أمثلة يدوية فقط وليست مصدر بيانات تشغيل الموقع.</span>
+                </article>
+            </section>
+            <section id="limits" class="reveal searchable">
+                <div class="head">
+                    <h2>حدود النظام</h2><small>إجابة دقيقة للمناقشة</small>
+                </div>
+                <div class="prose">
+                    <ul>
+                        <li><b>يفعل:</b> يقرأ إدراكًا حديثًا أرسلته الواجهة، يتحقق من الأهلية، يصوغ الهدف، يشغل GBFS، ويرجع تفسيرًا للتوصيات.</li>
+                        <li><b>لا يفعل:</b> لا يتعلم على بيانات، ولا يتصل بـSupabase مباشرة، ولا يكتب إليها ولا يرسل طلب استلام تلقائيًا.</li>
+                        <li><b>الدرجة:</b> ناتج قواعد نقاط ثابتة للترتيب، وليس احتمال نجاح ولا حكمًا على سلامة الطعام.</li>
+                        <li><b>قاعدة البيانات:</b> الطلب التجريبي JSON ليس قاعدة بيانات. حسب الملفات المفحوصة، Python
+                            يعالج ما يأتي في الطلب ولا يكتب مباشرة إلى Supabase.</li>
+                        <li><b>المسافة:</b> Dijkstra على شبكة قنا تعليمية وليست توجيه Google Maps ملاحيًا.</li>
+                        <li><b>الصوت:</b> القراءة من Speech Synthesis في المتصفح/النظام. لا يوجد تسجيل صوتي مرفق ولا
+                            اتصال بخدمة صوت. تحتاج صوتًا عربيًا مثبتًا بالجهاز.</li>
+                    </ul>
+                </div>
+            </section>
+            <section id="demo" class="reveal searchable">
+                <div class="head">
+                    <h2>ترتيب العرض الشفهي</h2><small>من الأسهل للأعمق</small>
+                </div>
+                <div class="prose">
+                    <ol>
+                        <li>الهدف: اختيار التبرعات التي تلائم حاجة الجمعية.</li>
+                        <li>الإدراك والحالة: ما البيانات التي تصف الوضع الحالي؟</li>
+                        <li>صياغة المشكلة: اذكر العناصر الخمسة بمثال من المشروع.</li>
+                        <li>التحقق: اشرح لماذا يستبعد الوكيل المنتهي أو المخالف للوحدة.</li>
+                        <li>التقييم: مثال بسيط على نقاط الكمية والانتهاء والمسافة.</li>
+                        <li>GBFS: OPEN وCLOSED وh(n)=100-score.</li>
+                        <li>الواجهة: تحديث Supabase، عرض النتيجة، ثم طلب التأكيد قبل الإدخال.</li>
+                    </ol>
+                    <p><b>سؤال: لماذا AI؟</b> لأنه وكيل قائم على الهدف يصوغ مشكلة ويبحث عن حل باستخدام خوارزمية بحث. التقييم حتمي ولا يستخدم نموذج تعلم آلي مدرّبًا.</p>
+                </div>
+            </section>
+            <footer>دليل محلي ذاتي الاحتواء لمجلد ai_backend. لا يحتاج مكتبات أو صورًا أو خطوطًا من الإنترنت. الصوت
+                يعتمد على دعم المتصفح ووجود صوت عربي محلي.</footer>
+        </main>
+    </div>
+    <script>
+        (function () {
+            'use strict';
+            const state = document.getElementById('state'), supported = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+            let voice = null;
+            function findVoice() { if (!supported) return; voice = window.speechSynthesis.getVoices().find(function (v) { return v.localService && /^ar([-_]|$)/i.test(v.lang) }) || null }
+            findVoice(); if (supported) window.speechSynthesis.onvoiceschanged = findVoice;
+            function stop() { if (supported) window.speechSynthesis.cancel(); state.textContent = 'تم إيقاف القراءة' }
+            document.getElementById('stop-all').addEventListener('click', stop);
+            document.querySelectorAll('.stop').forEach(function (b) { b.addEventListener('click', stop) });
+            document.querySelectorAll('.listen').forEach(function (b) {
+                b.addEventListener('click', function () {
+                    if (!supported) { state.textContent = 'المتصفح لا يدعم القراءة الصوتية'; return }
+                    findVoice(); if (!voice) { state.textContent = 'لا يوجد صوت عربي محلي مثبت على الجهاز'; return }
+                    window.speechSynthesis.cancel(); const text = b.closest('[data-narration]').querySelector('.narration').textContent.trim();
+                    const u = new SpeechSynthesisUtterance(text); u.lang = voice.lang; u.voice = voice; u.rate = .92;
+                    u.onstart = function () { state.textContent = 'تتم قراءة الجزء بصوت عربي' }; u.onend = function () { state.textContent = 'انتهت القراءة' }; u.onerror = function () { state.textContent = 'تعذرت القراءة؛ تحقق من صوت الجهاز' };
+                    window.speechSynthesis.speak(u)
+                })
+            });
+            const search = document.getElementById('search');
+            search.addEventListener('input', function () {
+                const q = search.value.trim().toLocaleLowerCase('ar');
+                document.querySelectorAll('.searchable').forEach(function (el) { el.hidden = !!q && !el.textContent.toLocaleLowerCase('ar').includes(q) });
+                document.querySelectorAll('.toc a').forEach(function (a) { const s = document.querySelector(a.getAttribute('href')); a.hidden = !!q && (!s || s.hidden) })
+            });
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches, reveals = document.querySelectorAll('.reveal');
+            if ('IntersectionObserver' in window && !reduced) { const io = new IntersectionObserver(function (entries) { entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target) } }) }, { threshold: .08 }); reveals.forEach(function (e) { io.observe(e) }) } else reveals.forEach(function (e) { e.classList.add('visible') });
+            if ('IntersectionObserver' in window) { const nav = new IntersectionObserver(function (entries) { entries.forEach(function (e) { if (e.isIntersecting) { document.querySelectorAll('.toc a').forEach(function (a) { a.removeAttribute('aria-current') }); const a = document.querySelector('.toc a[href="#' + e.target.id + '"]'); if (a) a.setAttribute('aria-current', 'location') } }) }, { rootMargin: '-20% 0px -70% 0px' }); document.querySelectorAll('main section[id]').forEach(function (s) { nav.observe(s) }) }
+        })();
+    </script>
+</body>
+
+</html>
