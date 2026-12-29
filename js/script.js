@@ -1892,7 +1892,7 @@
       '<small class="ai-disclaimer">' + safe(result.route_disclaimer || "") + "</small></div>"
     );
   }
-  const AGENT_URL = "http://127.0.0.1:8000/agent/run";
+  const AGENT_URL = "https://zad-food-rescue-api.vercel.app/agent/run";
   const agentActionText = {
     present_recommendations: "عرض التوصيات",
     ask_user_for_confirmation: "طلب تأكيد الجمعية",
