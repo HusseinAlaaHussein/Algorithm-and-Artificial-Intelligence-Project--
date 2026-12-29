@@ -1,0 +1,39 @@
+{
+  "charity": {
+    "id": "demo-charity",
+    "name": "جمعية تجريبية",
+    "has_saved_location": true
+  },
+  "need": {
+    "category": "وجبات جاهزة",
+    "quantity": 20,
+    "unit": "وجبة",
+    "priority": 4
+  },
+  "donations": [
+    {
+      "id": "demo-donation-1",
+      "public_id": 1,
+      "title": "وجبات أرز ودجاج",
+      "category": "وجبات جاهزة",
+      "quantity": 18,
+      "unit": "وجبة",
+      "expires_at": "2027-01-15T18:00:00+02:00",
+      "status": "available",
+      "distance_km": 3.2
+    },
+    {
+      "id": "demo-donation-2",
+      "public_id": 2,
+      "title": "خبز بلدي",
+      "category": "مخبوزات",
+      "quantity": 30,
+      "unit": "قطعة",
+      "expires_at": "2027-01-15T16:00:00+02:00",
+      "status": "available",
+      "distance_km": 5.0
+    }
+  ],
+  "limit": 5,
+  "timestamp": "2026-12-15T10:00:00+02:00"
+}

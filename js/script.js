@@ -56,8 +56,10 @@
         unit: "وجبة",
         restaurantId: "rest-demo",
         restaurant: "سفرة البلد",
-        region: "مدينة نصر، القاهرة",
-        address: "شارع عباس العقاد، مدينة نصر",
+        region: "مدينة قنا",
+        address: "شارع الجمهورية، قنا",
+        pickupLatitude: 26.1705,
+        pickupLongitude: 32.724,
         pickup: "اليوم · ٤:٠٠–٦:٠٠ م",
         expiry: after(3),
         notes: "معبأة في علب فردية، تحتوي على دجاج وأرز.",
@@ -73,8 +75,10 @@
         unit: "صندوق",
         restaurantId: "rest-bakery",
         restaurant: "مخبز الحارة",
-        region: "مصر الجديدة، القاهرة",
-        address: "شارع بغداد، مصر الجديدة",
+        region: "قوص، قنا",
+        address: "قرب محطة قوص",
+        pickupLatitude: 25.91544,
+        pickupLongitude: 32.76287,
         pickup: "اليوم · ٥:٠٠–٧:٠٠ م",
         expiry: after(5),
         notes: "مخبوزات من إنتاج اليوم.",
@@ -90,8 +94,10 @@
         unit: "كيلو",
         restaurantId: "rest-market",
         restaurant: "سوق الخير",
-        region: "العباسية، القاهرة",
-        address: "ميدان العباسية",
+        region: "نجع حمادي، قنا",
+        address: "وسط نجع حمادي",
+        pickupLatitude: 26.04949,
+        pickupLongitude: 32.24142,
         pickup: "اليوم · ٦:٠٠–٨:٠٠ م",
         expiry: after(8),
         notes: "منتجات طازجة متنوعة.",
@@ -107,8 +113,10 @@
         unit: "وجبة",
         restaurantId: "rest-demo",
         restaurant: "سفرة البلد",
-        region: "مدينة نصر، القاهرة",
-        address: "شارع عباس العقاد، مدينة نصر",
+        region: "مدينة قنا",
+        address: "شارع بورسعيد، قنا",
+        pickupLatitude: 26.157,
+        pickupLongitude: 32.729,
         pickup: "اليوم · ٤:٣٠–٦:٣٠ م",
         expiry: after(4),
         notes: "وجبات نباتية، جاهزة للاستلام.",
@@ -124,8 +132,10 @@
         unit: "قطعة",
         restaurantId: "rest-bakery",
         restaurant: "مخبز الحارة",
-        region: "شبرا، القاهرة",
-        address: "شارع شبرا",
+        region: "قفط، قنا",
+        address: "وسط قفط",
+        pickupLatitude: 25.99845,
+        pickupLongitude: 32.818077,
         pickup: "اليوم · ٣:٠٠–٥:٠٠ م",
         expiry: after(12),
         notes: "خبز اليوم.",
@@ -141,8 +151,10 @@
         unit: "صندوق",
         restaurantId: "rest-green",
         restaurant: "جرين بول",
-        region: "المعادي، القاهرة",
-        address: "شارع ٩، المعادي",
+        region: "نقادة، قنا",
+        address: "وسط نقادة",
+        pickupLatitude: 25.901067,
+        pickupLongitude: 32.72392,
         pickup: "اليوم · ٥:٠٠–٧:٠٠ م",
         expiry: after(6),
         notes: "تُحفظ مبردة.",
@@ -155,21 +167,21 @@
       {
         id: "charity-demo",
         name: "جمعية رسالة",
-        region: "مدينة نصر، القاهرة",
+        region: "قنا",
         verified: true,
         requests: 0,
       },
       {
         id: "charity-food",
         name: "بنك الطعام المصري",
-        region: "المعادي، القاهرة",
+        region: "قفط، قنا",
         verified: true,
         requests: 0,
       },
       {
         id: "charity-kheir",
         name: "جمعية مصر الخير",
-        region: "العباسية، القاهرة",
+        region: "نجع حمادي، قنا",
         verified: false,
         requests: 0,
       },
@@ -181,7 +193,8 @@
         charityId: "charity-demo",
         charity: "جمعية رسالة",
         restaurantId: "rest-demo",
-        status: "waiting",
+        restaurant: "سفرة البلد",
+        status: "confirmed",
         created: after(-1),
       },
     ],
@@ -486,8 +499,26 @@
     const normalized = String(value || "")
       .replace(/[أإآ]/g, "ا")
       .replace(/ة/g, "ه")
-      .replace(/\s+/g, "");
+      .replace(/[\s،,؛;\-_/]+/g, "");
     const matches = [
+      ["القمانه", 15],
+      ["القمان", 15],
+      ["بهجوره", 16],
+      ["اولادنجم", 17],
+      ["الرزقه", 18],
+      ["الحلفايهقبلي", 19],
+      ["الحلفايهبحري", 20],
+      ["الغربيسلاميه", 21],
+      ["سلاميه", 21],
+      ["البراهمه", 22],
+      ["البلاص", 23],
+      ["الاشرافالقبليه", 24],
+      ["الاشرافالغربيه", 25],
+      ["جراجوس", 26],
+      ["الحله", 27],
+      ["الشعراني", 28],
+      ["الحراجيه", 29],
+      ["البحريقمولا", 31],
       ["نجعحمادي", 6],
       ["ابوتشت", 7],
       ["نقاده", 10],
@@ -507,6 +538,12 @@
       if (normalized.includes(name)) return index;
     if (normalized.includes("قنا")) return defaultIndex;
     return null;
+  }
+  function qenaNodeForLocation(latitude, longitude, address, region) {
+    const coordinateNode = nearestQenaNode(latitude, longitude);
+    if (coordinateNode !== null) return coordinateNode;
+    const description = [address, region].filter(Boolean).join(" ");
+    return qenaLocationIndex(description, 0);
   }
   function nearestQenaNode(latitude, longitude) {
     const lat = Number(latitude);
@@ -655,14 +692,52 @@
     });
     return googleMapsLoading;
   }
+  function demoRouteDiagram(route, origin, destination) {
+    const nodes = QENA_ROUTE_GRAPH.nodes;
+    const routeNodes = route.path.map((index) => nodes[index]);
+    const extentNodes = [...routeNodes, origin, destination];
+    const longitudeScale = Math.cos(26 * Math.PI / 180);
+    const xs = extentNodes.map((node) => node.lng * longitudeScale);
+    const ys = extentNodes.map((node) => -node.lat);
+    const minX = Math.min(...xs), maxX = Math.max(...xs);
+    const minY = Math.min(...ys), maxY = Math.max(...ys);
+    const scale = Math.min(560 / Math.max(maxX - minX, 0.025), 200 / Math.max(maxY - minY, 0.025));
+    const centerX = (minX + maxX) / 2, centerY = (minY + maxY) / 2;
+    const point = (node) => [
+      320 + (node.lng * longitudeScale - centerX) * scale,
+      130 + (-node.lat - centerY) * scale,
+    ];
+    const points = nodes.map(point);
+    const roads = QENA_ROUTE_GRAPH.roads.map(([from, to]) =>
+      '<line x1="' + points[from][0] + '" y1="' + points[from][1] + '" x2="' + points[to][0] + '" y2="' + points[to][1] + '" />',
+    ).join("");
+    const path = [point(origin), ...route.path.map((index) => points[index]), point(destination)]
+      .map((position) => position.join(",")).join(" ");
+    const markers = route.path.map((index, position) => {
+      const [x, y] = points[index];
+      const endpoint = position === 0 || position === route.path.length - 1;
+      return '<circle cx="' + x + '" cy="' + y + '" r="' + (endpoint ? 7 : 4) + '" fill="' +
+        (position === 0 ? '#b85c35' : '#23734c') + '" stroke="#fffdf5" stroke-width="2" />';
+    }).join("");
+    return '<div class="route-map route-map-demo"><svg viewBox="0 0 640 260" role="img" aria-label="رسم تعليمي للمسار بين موقع الاستلام والجمعية" style="display:block;width:100%;height:100%">' +
+      '<rect width="640" height="260" fill="#eef1df" /><g stroke="#c5d2bb" stroke-width="3">' + roads + '</g>' +
+      (route.path.length ? '<polyline points="' + path + '" fill="none" stroke="#fffdf5" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />' +
+      '<polyline points="' + path + '" fill="none" stroke="#23734c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />' : '') +
+      markers + [origin, destination].map((node, index) => {
+        const [x, y] = point(node);
+        return '<circle cx="' + x + '" cy="' + y + '" r="8" fill="' +
+          (index === 0 ? '#b85c35' : '#23734c') + '" stroke="#fffdf5" stroke-width="2" />';
+      }).join("") + '</svg></div><div class="route-note">خريطة تعليمية محلية · البرتقالي موقع الاستلام، والأخضر موقع الجمعية. المسافة تقريبية.</div>';
+  }
   function initializeRouteMaps() {
     document.querySelectorAll("[data-shortest-route]").forEach((panel) => {
       if (panel.dataset.ready === "true") return;
       panel.dataset.ready = "true";
-      const route = findShortestRoute(
-        Number(panel.dataset.routeStart),
-        Number(panel.dataset.routeEnd),
-      );
+      const start = Number(panel.dataset.routeStart);
+      const end = Number(panel.dataset.routeEnd);
+      const route = user?.demo && (start < 0 || end < 0)
+        ? { path: [], distance: 0 }
+        : findShortestRoute(start, end);
       if (!route) {
         panel.innerHTML =
           '<div class="route-message" role="status">تعذر حساب المسار. شغّل build-shortest-path-wasm.bat أولًا.</div>';
@@ -682,7 +757,9 @@
         maximumFractionDigits: 1,
       }).format(route.distance / 1000);
       const stations = places.map((place) => safe(place.name)).join(" ← ");
-      panel.innerHTML =
+      const routeSummary = !places.length
+        ? '<div class="route-note">الموقعان ظاهران على الخريطة. حساب المسار التعليمي متاح داخل شبكة قنا فقط.</div>'
+        :
         '<div class="route-head"><div><strong>أقصر مسار محسوب بـ Dijkstra</strong><small>' +
         safe(places[0].name) +
         " إلى " +
@@ -692,7 +769,12 @@
         " كم</span></div>" +
         '<div class="route-stations"><b>محطات المسار:</b> ' +
         stations +
-        "</div>" +
+        "</div>";
+      if (user?.demo && !window.GOOGLE_MAPS_API_KEY) {
+        panel.innerHTML = routeSummary + demoRouteDiagram(route, origin, destination);
+        return;
+      }
+      panel.innerHTML = routeSummary +
         '<div class="route-map" id="' +
         safe(mapId) +
         '" role="img" aria-label="خريطة أقصر طريق تعليمي في قنا"></div>' +
@@ -715,7 +797,7 @@
             ...places.map((place) => ({ lat: place.lat, lng: place.lng })),
             destination,
           ];
-          new window.google.maps.Polyline({
+          if (route.path.length) new window.google.maps.Polyline({
             path: points,
             geodesic: true,
             strokeColor: "#18845d",
@@ -750,6 +832,10 @@
         })
         .catch((error) => {
           console.warn("Google map unavailable:", error.message);
+          if (user?.demo) {
+            panel.innerHTML = routeSummary + demoRouteDiagram(route, origin, destination);
+            return;
+          }
           mapElement.classList.add("route-map-unavailable");
           mapElement.innerHTML =
             "<div><b>المسار حُسب بالخوارزمية</b><br>أضف المفتاح في <code>js/mapsConfig.js</code> وفعّل Maps JavaScript API.</div>";
@@ -856,7 +942,7 @@
   const storage = {
     read() {
       try {
-        const parsed = JSON.parse(localStorage.getItem(KEY));
+        const parsed = JSON.parse(sessionStorage.getItem(KEY));
         if (parsed && parsed.donations && parsed.requests && parsed.charities)
           return parsed;
       } catch (_) {}
@@ -864,12 +950,23 @@
     },
     write() {
       try {
-        localStorage.setItem(KEY, JSON.stringify(db));
+        sessionStorage.setItem(KEY, JSON.stringify(db));
       } catch (_) {
         toast("تعذر حفظ البيانات في هذا المتصفح.");
       }
     },
+    clear() {
+      try {
+        sessionStorage.removeItem(KEY);
+        sessionStorage.removeItem(KEY + ":session");
+        // Remove demo data saved by older versions of the site.
+        localStorage.removeItem(KEY);
+        localStorage.removeItem(KEY + ":session");
+      } catch (_) {}
+    },
   };
+  // A page reload starts a fresh demo. Role switches within the page retain it.
+  storage.clear();
   let db = storage.read();
   let user = null;
   let page = "overview";
@@ -950,18 +1047,49 @@
   function donationIconSvg() {
     return '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 34h40l-4 15H16l-4-15Z"/><path d="M18 30c2-10 8-16 14-16s12 6 14 16"/><path d="M26 10v7M38 10v7"/></svg>';
   }
+  const SHOWCASE_FOODS = [
+    { category: "وجبات جاهزة", title: "دجاج وأرز بالخضار", image: "meals.jpg", unit: "وجبة" },
+    { category: "مخبوزات", title: "خبز طازج متنوع", image: "bakery.jpg", unit: "قطعة" },
+    { category: "خضروات وفاكهة", title: "خضروات موسمية", image: "produce.jpg", unit: "كيلو" },
+    { category: "معلبات ومواد جافة", title: "معلبات وبقوليات", image: "dry-goods.jpg", unit: "علبة" },
+  ];
+  function showcaseImage(category) {
+    const food = SHOWCASE_FOODS.find((item) => item.category === category);
+    return food ? "../image/zad-showcase/" + food.image : "";
+  }
+  function publicShowcase() {
+    return '<section id="public-showcase" class="public-showcase" aria-labelledby="showcase-title">' +
+      '<div class="showcase-heading"><div><h2 id="showcase-title">استكشف أنواع التبرعات</h2><p>أمثلة مصورة توضح ما يمكن للمطاعم مشاركته مع الجمعيات.</p></div><span class="showcase-label">عرض توضيحي</span></div>' +
+      '<div class="showcase-filters" role="group" aria-label="تصفية الأمثلة"><button type="button" data-showcase-filter="all" aria-pressed="true">الكل</button>' +
+      SHOWCASE_FOODS.map((food) => '<button type="button" data-showcase-filter="' + safe(food.category) + '" aria-pressed="false">' + safe(food.category) + '</button>').join("") + '</div>' +
+      '<div class="showcase-grid">' + SHOWCASE_FOODS.map((food) =>
+        '<article class="showcase-card" data-showcase-category="' + safe(food.category) + '"><div class="showcase-image"><img src="' + safe(showcaseImage(food.category)) + '" alt="' + safe(food.title) + '" loading="lazy"></div><div class="showcase-card-copy"><span>' + safe(food.category) + '</span><h3>' + safe(food.title) + '</h3><p>وحدة التبرع · ' + safe(food.unit) + '</p></div></article>'
+      ).join("") + '</div></section>';
+  }
   function welcome() {
     byId("welcome").classList.remove("hidden");
     byId("dashboard").classList.add("hidden");
     byId("welcome").innerHTML =
-      '<div class="welcome-copy"><span class="kicker"><i>✳</i> خيرك يوصل أبعد</span><h1>الطعام الفائض<br><em>فرصة لعمل خير.</em></h1><p>مكان واحد يجمع المطاعم والجمعيات — من أول تبرع، إلى لحظة وصول الوجبة.</p><ol class="rescue-flow" aria-label="مراحل وصول التبرع"><li><span class="flow-node">١</span><span>تبرع المطعم</span></li><li><span class="flow-node">٢</span><span>مراجعة الإدارة</span></li><li><span class="flow-node">٣</span><span>استلام الجمعية</span></li></ol><div class="welcome-proof"><span class="proof-icon">♡</span><span><b>كل تبرع يحدث فرقًا</b><small>اختر مساحتك وابدأ المشاركة</small></span><span class="proof-arrow">←</span></div></div><div class="role-area"><div class="role-intro"><span>أهلًا بك في زاد</span><h2>كيف ستشارك اليوم؟</h2><p>اختر نوع حسابك لفتح المساحة المناسبة لك.</p></div><div class="role-grid"><button class="role-card" data-role="restaurant"><span class="role-icon restaurant-icon">' +
+      '<div class="welcome-copy"><h1>ربط فائض الطعام من المطاعم بالجمعيات</h1><p>مكان واحد يجمع المطاعم والجمعيات — من أول تبرع، إلى لحظة وصول الوجبة.</p><figure class="welcome-photo"><div class="photo-frames" aria-hidden="true"><img src="../image/zad-showcase/bakery.jpg" alt="" width="1000" height="562"><img src="../image/zad-showcase/meals.jpg" alt="" width="1000" height="667"><img src="../image/zad-showcase/produce.jpg" alt="" width="960" height="643"></div><figcaption><span>أمثلة من المخبوزات والوجبات والخضروات</span><label class="photo-pause"><input type="checkbox"> إيقاف تبديل الصور</label></figcaption></figure><ol class="rescue-flow" aria-label="مراحل وصول التبرع"><li><span class="flow-node">١</span><span>تبرع المطعم</span></li><li><span class="flow-node">٢</span><span>مراجعة الإدارة</span></li><li><span class="flow-node">٣</span><span>استلام الجمعية</span></li></ol><div class="welcome-proof"><span class="proof-icon">♡</span><span><b>كل تبرع يحدث فرقًا</b><small>اختر مساحتك وابدأ المشاركة</small></span><span class="proof-arrow">←</span></div></div><div class="role-area"><div class="role-intro"><h2>كيف ستشارك اليوم؟</h2><p>اختر نوع حسابك لفتح المساحة المناسبة لك.</p></div><div class="role-grid"><button class="role-card" data-role="restaurant"><span class="role-icon restaurant-icon">' +
       roleIconSvg("restaurant") +
       '</span><span class="role-text"><b>أنا مطعم</b><small>أشارك الطعام الفائض بسهولة</small></span><span class="role-arrow">←</span></button><button class="role-card" data-role="charity"><span class="role-icon charity-icon">' +
       roleIconSvg("charity") +
       '</span><span class="role-text"><b>أنا جمعية</b><small>أجد تبرعات قريبة وأطلبها</small></span><span class="role-arrow">←</span></button><button class="role-card admin-role" data-role="admin"><span class="role-icon admin-icon">' +
       roleIconSvg("admin") +
       '</span><span class="role-text"><b>إدارة المنصة</b><small>أراجع الطلبات وأتابع الأثر</small></span><span class="role-arrow">←</span></button></div><div class="demo-caption"><span>✦</span> دخول تجريبي مباشر — بدون كلمة مرور</div></div>';
-    byId("welcome")
+    const welcomeSection = byId("welcome");
+    welcomeSection.querySelector(".welcome-copy").insertAdjacentHTML("beforeend", '<a class="showcase-link" href="#public-showcase">استكشف أمثلة التبرعات <span aria-hidden="true">←</span></a>');
+    welcomeSection.insertAdjacentHTML("beforeend", publicShowcase());
+    welcomeSection.querySelectorAll("[data-showcase-filter]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const filter = button.dataset.showcaseFilter;
+        welcomeSection.querySelectorAll("[data-showcase-filter]").forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+        welcomeSection.querySelectorAll("[data-showcase-category]").forEach((card) => {
+          card.hidden = filter !== "all" && card.dataset.showcaseCategory !== filter;
+        });
+      });
+    });
+    welcomeSection
       .querySelectorAll("[data-role]")
       .forEach((button) =>
         button.addEventListener("click", () => enter(button.dataset.role)),
@@ -973,6 +1101,8 @@
     renderAuth();
   }
   function demoEnter(role) {
+    // Always load the isolated demo state when entering a demo role.
+    db = storage.read();
     const sample = ROLE[role].sample;
     const name = role === "admin" ? "مريم خالد" : sample;
     user = {
@@ -991,11 +1121,11 @@
             address: "موقع تجريبي عند جامعة قنا",
             latitude: 26.1921,
             longitude: 32.7452,
+            ...db.demoLocation,
           }
         : {}),
       demo: true,
     };
-    localStorage.setItem(KEY + ":session", JSON.stringify(user));
     page = "overview";
     category = "الكل";
     searchText = "";
@@ -1007,7 +1137,7 @@
     byId("welcome").classList.remove("hidden");
     byId("dashboard").classList.add("hidden");
     byId("welcome").innerHTML =
-      '<div class="welcome-copy"><span class="kicker"><i>✳</i> خيرك يوصل أبعد</span><h1>الطعام الفائض<br><em>فرصة لعمل خير.</em></h1><p>سجّل الدخول لربط التبرعات والطلبات بحسابك وقاعدة البيانات.</p><div class="welcome-proof"><span class="proof-icon">♡</span><span><b>بياناتك تبقى في حسابك</b><small>صلاحيات منفصلة لكل دور</small></span><span class="proof-arrow">←</span></div></div>' +
+      '<div class="welcome-copy auth-intro"><h1>حسابات زاد</h1><p>سجّل الدخول لربط التبرعات والطلبات بحسابك وقاعدة البيانات.</p><div class="welcome-proof"><span class="proof-icon">♡</span><span><b>بياناتك تبقى في حسابك</b><small>صلاحيات منفصلة لكل دور</small></span><span class="proof-arrow">←</span></div></div>' +
       '<div class="role-area auth-panel"><button class="auth-back" type="button" data-back>← العودة لاختيار الدور</button><div class="auth-role"><span class="role-icon ' +
       (authRole === "restaurant"
         ? "restaurant-icon"
@@ -1291,6 +1421,20 @@
     localStorage.removeItem(KEY + ":session");
     welcome();
   }
+  function navigationIcon(pageName) {
+    const paths = {
+      overview: '<path d="M3 11 12 4l9 7v9H3z"/><path d="M9 20v-7h6v7"/>',
+      donations: '<path d="M3 12h18l-2 7H5zM6 9c1-3 3-5 6-5s5 2 6 5"/>',
+      browse: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
+      requests: '<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/>',
+      tracking: '<circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h5a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h8"/>',
+      review: '<path d="M6 3h12v18H6zM9 12l2 2 4-5"/>',
+      charities: '<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1"/>',
+      activity: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+    };
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+      (paths[pageName] || '<circle cx="12" cy="12" r="8"/>') + '</svg>';
+  }
   function navLink(item) {
     return (
       '<button class="nav-link ' +
@@ -1300,7 +1444,7 @@
       '" aria-current="' +
       (page === item[0] ? "page" : "false") +
       '"><span class="nav-icon">' +
-      item[1] +
+      navigationIcon(item[0]) +
       "</span>" +
       item[2] +
       "</button>"
@@ -1323,9 +1467,9 @@
       r.nav.map(navLink).join("") +
       '</nav><div class="nav-spacer"></div>' +
       (user.demo
-        ? '<div class="demo-box"><b>✦ وضع تجريبي</b><p>البيانات محفوظة محليًا على هذا الجهاز فقط.</p><button class="reset-demo" data-reset>إعادة بيانات التجربة</button></div>'
-        : '<div class="demo-box live-box"><b>● قاعدة البيانات متصلة</b><p>المعروض مرتبط بحسابك على Supabase.</p></div>') +
-      '<button class="switch-role" data-exit>↩ تغيير الدور / خروج</button></aside><section class="dashboard-main"><header class="dash-top"><div class="crumb">زاد <span>/</span> <b>' +
+        ? '<div class="demo-box"><b>وضع تجريبي</b><p>تستمر التغييرات عند تبديل الأدوار في هذا التبويب. تنتهي عند إنهاء التجربة أو إغلاق التبويب.</p></div>'
+        : '<div class="demo-box live-box"><b>قاعدة البيانات متصلة</b><p>المعروض مرتبط بحسابك على Supabase.</p></div>') +
+      '<button class="switch-role" data-exit>' + (user.demo ? '↩ تغيير الدور' : '↩ تغيير الدور / خروج') + '</button></aside><section class="dashboard-main"><header class="dash-top"><div class="crumb">زاد <span>/</span> <b>' +
       safe(r.title) +
       " · " +
       safe(pageTitle(page)) +
@@ -1336,6 +1480,7 @@
         month: "long",
       }).format(new Date()) +
       "</span>" +
+      (user.demo ? '<button class="btn btn-quiet btn-sm" data-reset>إنهاء جلسة التجربة</button>' : "") +
       (user.role === "restaurant"
         ? '<button class="btn btn-primary" data-add>＋ تبرع جديد</button>'
         : "") +
@@ -1382,11 +1527,12 @@
     return '<div class="stats-grid">' + items.join("") + "</div>";
   }
   function foodCover(d) {
+    const photo = d.photoUrl || showcaseImage(d.category);
     return '<div class="food-cover ' + safe(d.tone) + '">' +
-      (d.photoUrl
-        ? '<img class="food-photo" src="' + safe(d.photoUrl) + '" alt="صورة ' + safe(d.title) + '" loading="lazy">'
+      (photo
+        ? '<img class="food-photo" src="' + safe(photo) + '" alt="' + safe(d.photoUrl ? "صورة " + d.title : "صورة توضيحية لفئة " + d.category) + '" loading="lazy">'
         : '<span class="food-emoji">' + donationIconSvg() + '</span>') +
-      '<span class="food-tag">' + safe(d.category) + '</span></div>';
+      '<span class="food-tag">' + safe(d.category) + (d.photoUrl ? "" : " · صورة توضيحية") + '</span></div>';
   }
   function foodCard(d, withButton) {
     const requested = db.requests.some(
@@ -1608,72 +1754,235 @@
       foodGrid(available.slice(0, 3), true)
     );
   }
+  // Keep the request form's vocabulary aligned with the restaurant donation
+  // form. Availability still comes only from Supabase when the agent runs.
+  const RECOMMENDATION_CATEGORIES = [
+    "وجبات جاهزة",
+    "مخبوزات",
+    "خضروات وفاكهة",
+    "معلبات ومواد جافة",
+  ];
+  const RECOMMENDATION_UNITS = [
+    "وجبة",
+    "صندوق",
+    "كيلو",
+    "قطعة",
+    "علبة",
+    "عبوة",
+  ];
+
+  // Used only to explain the current live inventory, never to hide choices.
+  function recommendationDonationPairs() {
+    const pairs = new Map();
+    if (!user || user.demo) return pairs;
+    const now = Date.now();
+    db.donations.forEach((donation) => {
+      const category = String(donation.category || "").trim();
+      const unit = String(donation.unit || "").trim();
+      const expiry = new Date(donation.expires_at || donation.expiry).getTime();
+      if (
+        donation.status !== "available" ||
+        !category ||
+        !unit ||
+        !Number.isFinite(expiry) ||
+        expiry <= now ||
+        !Number.isFinite(Number(donation.quantity)) ||
+        Number(donation.quantity) <= 0
+      )
+        return;
+      if (!pairs.has(category)) pairs.set(category, new Set());
+      pairs.get(category).add(unit);
+    });
+    return pairs;
+  }
+
   function recommendationPanel() {
     const state = recommendationState;
+    const pairs = recommendationDonationPairs();
+    const categories = RECOMMENDATION_CATEGORIES;
+    const selectedCategory = categories.includes(state.need?.category)
+      ? state.need.category
+      : categories[0] || "";
+    const units = RECOMMENDATION_UNITS;
+    const selectedUnit = units.includes(state.need?.unit)
+      ? state.need.unit
+      : units[0] || "";
+    const categoryOptions = categories.length
+      ? categories
+          .map(
+            (value) =>
+              '<option value="' +
+              safe(value) +
+              '"' +
+              (value === selectedCategory ? " selected" : "") +
+              ">" +
+              safe(value) +
+              "</option>",
+          )
+          .join("")
+      : '<option value="">لا توجد تبرعات متاحة الآن</option>';
+    const unitOptions = units.length
+      ? units
+          .map(
+            (value) =>
+              '<option value="' +
+              safe(value) +
+              '"' +
+              (value === selectedUnit ? " selected" : "") +
+              ">" +
+              safe(value) +
+              "</option>",
+          )
+          .join("")
+      : '<option value="">لا توجد وحدات متاحة</option>';
+    const availablePairCount = pairs.get(selectedCategory)?.size || 0;
+    const pairHint =
+      '<p class="ai-message" role="note">تظهر هنا كل أنواع الطعام ووحدات القياس المعتمدة. التوصيات نفسها تُحسب من التبرعات المتاحة المطابقة في قاعدة البيانات.' +
+      (availablePairCount
+        ? " توجد " + ar(availablePairCount) + " وحدة متاحة لهذا النوع حاليًا."
+        : " لا توجد تبرعات متاحة بهذا النوع حاليًا؛ يمكنك اختيار النوع وسيخبرك المساعد إن لم يجد تطابقًا.") +
+      "</p>";
     const content = state.loading
-      ? '<p class="ai-message" role="status">جارٍ ترتيب التبرعات حسب احتياجك…</p>'
+      ? '<p class="ai-message" role="status">يحدّث الوكيل التبرعات ثم يفحصها ويرتب المناسب منها…</p>'
       : state.error
         ? '<p class="ai-message ai-error" role="alert">' + safe(state.error) + '</p>'
         : state.result
-          ? '<p class="ai-message" role="status">' + safe(state.result.message) + '</p>' +
+          ? agentSummary(state.result) +
             (state.result.recommendations || []).map((item) =>
-              '<article class="ai-result"><div class="ai-result-head"><div><small>التوصية ' + ar(item.rank) + '</small><h3>' + safe(item.title) + '</h3></div><span class="ai-score">' + ar(item.score) + ' / 100</span></div><p class="ai-result-meta">معرّف التبرع: ' + (item.public_id == null ? 'غير متاح' : ar(item.public_id)) + ' · الكمية: ' + ar(item.quantity) + ' ' + safe(item.unit) + ' · ' + safe(remaining(item.expires_at)) + '</p><div class="ai-distance">مسافة المسار: <strong>' + (item.distance_km == null ? 'غير متاحة' : ar(Number(item.distance_km).toFixed(1)) + ' كم') + '</strong></div><ul>' + item.reasons.map((reason) => '<li>' + safe(reason) + '</li>').join('') + '</ul><small class="ai-disclaimer">درجة إرشادية لترتيب الخيارات، وليست احتمالًا لنجاح الاستلام.</small></article>'
+              '<article class="ai-result"><div class="ai-result-head"><div><small>التوصية ' + ar(item.rank) + '</small><h3>' + safe(item.title) + '</h3></div><span class="ai-score">' + ar(item.score) + ' / 100</span></div><p class="ai-result-meta">معرّف التبرع: ' + (item.public_id == null ? 'غير متاح' : ar(item.public_id)) + ' · الكمية: ' + ar(item.quantity) + ' ' + safe(item.unit) + ' · ' + safe(remaining(item.expires_at)) + '</p><div class="ai-distance">مسافة المسار: <strong>' + (item.distance_km == null ? 'غير متاحة' : ar(Number(item.distance_km).toFixed(1)) + ' كم') + '</strong></div><ul>' + (item.reasons || []).concat(item.route_note ? [item.route_note] : []).map((reason) => '<li>' + safe(reason) + '</li>').join('') + '</ul><button class="btn btn-primary btn-sm" type="button" data-agent-request="' + safe(item.donation_id) + '">اطلب استلام هذا التبرع</button><small class="ai-disclaimer">الوكيل يرتب الخيارات فقط. لن يُرسل طلب إلا بعد تأكيدك.</small></article>'
             ).join("")
-          : '<p class="ai-message">أدخل احتياج الجمعية ثم اضغط «اعرض التوصيات». لن يُرسل طلب استلام تلقائيًا.</p>';
-    return '<section class="ai-recommendations" aria-labelledby="ai-recommendations-title"><div class="ai-heading"><span>✦ مساعد التوصية</span><h2 id="ai-recommendations-title">ما الطعام الذي تحتاجه الجمعية؟</h2><p>سنقارن النوع والوحدة والكمية وموعد الانتهاء، ونضيف مسافة Dijkstra التعليمية عند توفر موقعي الطرفين داخل شبكة قنا. القرار النهائي لطلب الاستلام لك.</p></div><form id="recommendation-form" class="ai-form"><label>نوع الطعام<select name="category" required><option value="وجبات جاهزة">وجبات جاهزة</option><option value="مخبوزات">مخبوزات</option><option value="خضروات وفاكهة">خضروات وفاكهة</option><option value="معلبات ومواد جافة">معلبات ومواد جافة</option></select></label><label>الكمية المطلوبة<input name="quantity" type="number" min="0.1" step="any" value="10" required></label><label>وحدة القياس<select name="unit" required><option value="وجبة">وجبة</option><option value="كيلو">كيلو</option><option value="صندوق">صندوق</option><option value="قطعة">قطعة</option><option value="عبوة">عبوة</option><option value="علبة">علبة</option></select></label><label>أولوية الاحتياج<select name="priority"><option value="1">1 - عادية</option><option value="2">2</option><option value="3" selected>3 - متوسطة</option><option value="4">4</option><option value="5">5 - عاجلة</option></select></label><button class="btn btn-primary ai-submit" type="submit" ' + (state.loading ? 'disabled' : '') + '>' + (state.loading ? 'جارٍ الحساب…' : 'اعرض التوصيات ✦') + '</button></form><div class="ai-output">' + content + '</div></section>';
+          : user.demo
+            ? '<p class="ai-message">مساعد التوصية يقرأ التبرعات الحقيقية من Supabase. سجّل الدخول بحساب الجمعية لاستخدامه؛ بيانات الدخول التجريبي المحلية ليست مصدرًا للتوصية.</p>'
+            : !Object.keys(db.donations || {}).length
+              ? '<p class="ai-message">لا توجد تبرعات مقروءة من Supabase حالتها متاحة وموعدها لم ينتهِ. إذا كانت الإدارة ترى تبرعات، فتحققوا من سياسات RLS التي تسمح للجمعيات بقراءة المتاح منها.</p>'
+              : '<p class="ai-message">اختر نوع الطعام ووحدة القياس المطلوبة. سيحدّث المساعد التبرعات من قاعدة Supabase عند الطلب.</p>';
+    const noDatabaseOptions = user.demo;
+    return (
+      '<section class="ai-recommendations" aria-labelledby="ai-recommendations-title"><div class="ai-heading"><span>✦ وكيل التوصية الذكي</span><h2 id="ai-recommendations-title">ما الطعام الذي تحتاجه الجمعية؟</h2><p>يحدّد الوكيل هدفه من احتياجك، ثم يفحص التبرعات المتاحة ويرتبها ببحث Greedy Best-First Search. تأتي البيانات من Supabase، وتُحسب مسافة الطريق بخوارزمية Dijkstra الحالية عند توفر المواقع.</p></div><form id="recommendation-form" class="ai-form"><label>نوع الطعام<select name="category" required ' +
+      (noDatabaseOptions ? "disabled" : "") +
+      ">" +
+      categoryOptions +
+      '</select></label><label>الكمية المطلوبة<input name="quantity" type="number" min="0.1" step="any" value="10" required></label><label>وحدة القياس<select name="unit" required ' +
+      (noDatabaseOptions ? "disabled" : "") +
+      ">" +
+      unitOptions +
+      '</select></label><label>أولوية الاحتياج<select name="priority"><option value="1">1 - عادية</option><option value="2">2</option><option value="3" selected>3 - متوسطة</option><option value="4">4</option><option value="5">5 - عاجلة</option></select></label><button class="btn btn-primary ai-submit" type="submit" ' +
+      (state.loading || noDatabaseOptions ? "disabled" : "") +
+      ">" +
+      (state.loading ? "جارٍ الحساب…" : "اعرض التوصيات") +
+      '</button></form>' + pairHint + '<div class="ai-output">' +
+      content +
+      "</div></section>"
+    );
+  }
+  function agentSummary(result) {
+    const rejected = result.rejected_donations || [];
+    return (
+      '<div class="ai-message ai-agent" role="status"><p><strong>هدف الوكيل:</strong> ' +
+      safe(result.goal?.description || "") +
+      '</p><p><strong>الإجراء المختار:</strong> ' +
+      safe(agentActionText[result.selected_action] || result.selected_action || "") +
+      " — " + safe(result.message || "") + "</p>" +
+      (rejected.length
+        ? '<details><summary>تبرعات استُبعدت (' + ar(rejected.length) + ")</summary><ul>" +
+          rejected.slice(0, 10).map((item) =>
+            "<li>" + safe(item.title || item.donation_id) + ": " + safe(item.reason) + "</li>",
+          ).join("") + "</ul></details>"
+        : "") +
+      '<small class="ai-disclaimer">' + safe(result.route_disclaimer || "") + "</small></div>"
+    );
+  }
+  const AGENT_URL = "http://127.0.0.1:8000/agent/run";
+  const agentActionText = {
+    present_recommendations: "عرض التوصيات",
+    ask_user_for_confirmation: "طلب تأكيد الجمعية",
+    ask_for_more_information: "طلب معلومات إضافية",
+    no_feasible_donations: "لا توجد تبرعات مناسبة",
+  };
+  async function buildAgentPercept(need, selectedDonationId) {
+    await shortestPathModuleReady;
+    const charityNode = qenaNodeForLocation(
+      user.latitude,
+      user.longitude,
+      user.address,
+      user.region,
+    );
+    const charityHasSavedLocation = charityNode !== null;
+    const donations = db.donations
+      .filter((donation) => donation.status === "available")
+      .map((donation) => {
+        const pickupNode = qenaNodeForLocation(
+          donation.pickupLatitude,
+          donation.pickupLongitude,
+          donation.address,
+          donation.region,
+        );
+        const route =
+          pickupNode === null || charityNode === null
+            ? null
+            : findShortestRoute(pickupNode, charityNode);
+        return {
+          id: String(donation.id),
+          public_id:
+            donation.public_id == null ? null : Number(donation.public_id),
+          title: String(donation.title || "تبرع غذائي"),
+          category: String(donation.category || ""),
+          quantity: Number(donation.quantity),
+          unit: String(donation.unit || ""),
+          expires_at: donation.expires_at || donation.expiry,
+          status: "available",
+          distance_km: route ? route.distance / 1000 : null,
+          pickup_latitude: donation.pickupLatitude ?? null,
+          pickup_longitude: donation.pickupLongitude ?? null,
+        };
+      });
+    const percept = {
+      charity: {
+        id: String(user.id),
+        name: user.organization || "",
+        address: user.address || "",
+        latitude: user.latitude ?? null,
+        longitude: user.longitude ?? null,
+        has_saved_location: charityHasSavedLocation,
+      },
+      need,
+      donations,
+      limit: 5,
+      timestamp: new Date().toISOString(),
+      source: "supabase",
+    };
+    if (selectedDonationId)
+      percept.selected_donation_id = String(selectedDonationId);
+    return percept;
+  }
+  async function callAgent(percept) {
+    const response = await fetch(AGENT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(percept),
+    });
+    const result = await response.json();
+    if (!response.ok)
+      throw new Error(result.detail?.[0]?.msg || "تعذر تشغيل الوكيل.");
+    return result;
+  }
+  function agentErrorMessage(error) {
+    return error instanceof TypeError
+      ? "تعذر الاتصال بخدمة Python. تأكد أن الخادم يعمل على المنفذ 8000."
+      : error.message || "حدث خطأ أثناء تشغيل الوكيل.";
+  }
+  async function refreshForAgent() {
+    if (!user || user.demo || !supabaseClient)
+      throw new Error("سجّل الدخول بحساب جمعية حقيقي حتى يقرأ الوكيل التبرعات من Supabase.");
+    if (!(await loadRemoteData()))
+      throw new Error("تعذر تحديث بيانات Supabase؛ لم نشغّل الوكيل على بيانات قديمة.");
   }
   async function requestRecommendations(need) {
     recommendationState = { loading: true, result: null, error: "", need };
     render();
     try {
-      await shortestPathModuleReady;
-      const donations = (
-        await Promise.all(
-          db.donations
-            .filter((donation) => donation.status === "available")
-            .map(async (donation) => {
-              const pickupNode = nearestQenaNode(
-                donation.pickupLatitude,
-                donation.pickupLongitude,
-              );
-              // Old location migrations may have filled approximate coordinates
-              // for tracking. Count distance only after the charity saves its
-              // own location through the location form (which stores address).
-              const charityHasSavedLocation = Boolean(
-                String(user.address || "").trim(),
-              );
-              const charityNode = charityHasSavedLocation
-                ? nearestQenaNode(user.latitude, user.longitude)
-                : null;
-              const route =
-                pickupNode === null || charityNode === null
-                  ? null
-                  : findShortestRoute(pickupNode, charityNode);
-              return {
-                id: String(donation.id),
-                public_id:
-                  donation.public_id == null ? null : Number(donation.public_id),
-                title: String(donation.title || "تبرع غذائي"),
-                category: String(donation.category || ""),
-                quantity: Number(donation.quantity),
-                unit: String(donation.unit || ""),
-                expires_at: donation.expires_at || donation.expiry,
-                status: "available",
-                distance_km: route ? route.distance / 1000 : null,
-              };
-            }),
-        )
-      ).filter((donation) =>
-          donation.category && donation.unit && donation.expires_at &&
-          Number.isFinite(donation.quantity) && donation.quantity > 0
-        );
-      const response = await fetch("http://127.0.0.1:8000/recommendations", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ needs: [need], donations, limit: 5 }),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.detail?.[0]?.msg || "تعذر حساب التوصيات.");
+      await refreshForAgent();
+      const result = await callAgent(await buildAgentPercept(need));
       recommendationState = { loading: false, result, error: "", need };
     } catch (error) {
       recommendationState = {
@@ -1686,6 +1995,29 @@
       };
     }
     render();
+  }
+  async function confirmAgentRequest(id) {
+    const need = recommendationState.need;
+    if (!need) return;
+    try {
+      await refreshForAgent();
+      const result = await callAgent(await buildAgentPercept(need, id));
+      if (result.selected_action !== "ask_user_for_confirmation") {
+        recommendationState = { loading: false, result, error: "", need };
+        render();
+        return toast("لم يعد هذا التبرع متاحًا أو مناسبًا. حدّثنا التوصيات.");
+      }
+      const picked = (result.recommendations || []).find(
+        (item) => item.donation_id === String(id),
+      );
+      const label = picked ? "«" + picked.title + "»" : "هذا التبرع";
+      if (!window.confirm("هل تريد إرسال طلب استلام " + label + " إلى المطعم؟"))
+        return;
+    } catch (error) {
+      return toast(agentErrorMessage(error));
+    }
+    await requestDonation(String(id));
+    void requestRecommendations(need);
   }
   function browse() {
     const query = searchText.trim();
@@ -1831,12 +2163,12 @@
               ? '<section class="route-panel"><div class="route-message" role="status">لم تُسجّل إحداثيات الاستلام لهذا التبرع. أضفها عند إنشاء التبرع من حساب المطعم.</div></section>'
               : !hasCharityCoordinates
                 ? '<section class="route-panel"><div class="route-message" role="status">لم يُحفظ موقع الجمعية. اضغط «حفظ موقع الجمعية»؛ إذا ظهر رفض صلاحية، شغّل database/location_fields.sql في Supabase SQL Editor أولًا.</div></section>'
-                : origin === null || destination === null
+                : !user.demo && (origin === null || destination === null)
                   ? '<section class="route-panel"><div class="route-message" role="status">الإحداثيات خارج شبكة المسارات التعليمية في قنا. اختر نقطة صحيحة داخل قنا من Google Maps.</div></section>'
                   : '<section class="route-panel" data-shortest-route data-route-start="' +
-                    origin +
+                    (origin ?? -1) +
                     '" data-route-end="' +
-                    destination +
+                    (destination ?? -1) +
                     '" data-origin-lat="' +
                     Number(d.pickupLatitude) +
                     '" data-origin-lng="' +
@@ -2093,11 +2425,32 @@
       (screens[user.role] && screens[user.role][page]) ||
       screens[user.role].overview;
     dash.innerHTML = shell(fn());
+    // Keep column headings available beside values in the compact table layout.
+    dash.querySelectorAll(".table-wrap table").forEach((table) => {
+      const labels = Array.from(table.querySelectorAll("thead th"), (th) => th.textContent.trim());
+      table.querySelectorAll("tbody tr").forEach((row) => {
+        Array.from(row.cells).forEach((cell, index) => {
+          cell.dataset.label = labels[index] || "";
+        });
+      });
+    });
     const recommendationForm = byId("recommendation-form");
     if (recommendationForm && recommendationState.need) {
-      recommendationForm.elements.category.value = recommendationState.need.category;
+      const categorySelect = recommendationForm.elements.category;
+      const unitSelect = recommendationForm.elements.unit;
+      if (
+        Array.from(categorySelect.options).some(
+          (option) => option.value === recommendationState.need.category,
+        )
+      )
+        categorySelect.value = recommendationState.need.category;
       recommendationForm.elements.quantity.value = recommendationState.need.quantity;
-      recommendationForm.elements.unit.value = recommendationState.need.unit;
+      if (
+        Array.from(unitSelect.options).some(
+          (option) => option.value === recommendationState.need.unit,
+        )
+      )
+        unitSelect.value = recommendationState.need.unit;
       recommendationForm.elements.priority.value = recommendationState.need.priority;
     }
     bindDashboard();
@@ -2122,12 +2475,12 @@
         btn.addEventListener("click", () => {
           if (
             window.confirm(
-              "ستُستعاد البيانات التجريبية الأصلية على هذا الجهاز. هل تريد المتابعة؟",
+              "ستنتهي جلسة التجربة وتعود بيانات جميع الأدوار إلى حالتها الأصلية. هل تريد المتابعة؟",
             )
           ) {
-            db = JSON.parse(JSON.stringify(seed));
-            storage.write();
-            localStorage.removeItem(KEY + ":session");
+            if (!user?.demo) return;
+            storage.clear();
+            db = storage.read();
             user = null;
             welcome();
             toast("تمت استعادة بيانات العرض.");
@@ -2158,6 +2511,13 @@
       .forEach((btn) =>
         btn.addEventListener("click", () =>
           requestDonation(btn.dataset.request),
+        ),
+      );
+    byId("dashboard")
+      .querySelectorAll("[data-agent-request]")
+      .forEach((btn) =>
+        btn.addEventListener("click", () =>
+          void confirmAgentRequest(btn.dataset.agentRequest),
         ),
       );
     byId("dashboard")
@@ -2223,7 +2583,21 @@
         btn.addEventListener("click", () => details(btn.dataset.details)),
       );
     const recommendationForm = byId("recommendation-form");
-    if (recommendationForm)
+    if (recommendationForm) {
+      recommendationForm.elements.category.addEventListener("change", () => {
+        const units = Array.from(
+          RECOMMENDATION_UNITS,
+        );
+        const previousUnit = recommendationForm.elements.unit.value;
+        recommendationForm.elements.unit.innerHTML = units
+          .map(
+            (unit) =>
+              '<option value="' + safe(unit) + '"' +
+              (unit === previousUnit ? " selected" : "") +
+              ">" + safe(unit) + "</option>",
+          )
+          .join("");
+      });
       recommendationForm.addEventListener("submit", (event) => {
         event.preventDefault();
         const formData = new FormData(recommendationForm);
@@ -2237,6 +2611,7 @@
           priority: Number(formData.get("priority")),
         });
       });
+    }
     const search = byId("donation-search");
     if (search)
       search.addEventListener("input", (e) => {
@@ -2259,7 +2634,7 @@
     if (refreshRoutes)
       refreshRoutes.addEventListener("click", async () => {
         refreshRoutes.disabled = true;
-        await loadRemoteData();
+        if (!user?.demo) await loadRemoteData();
         render();
       });
     const form = byId("track-form");
@@ -2298,7 +2673,7 @@
           return toast("أدخل عنوان الجمعية وإحداثيات صحيحة.");
         if (user.demo) {
           Object.assign(user, location);
-          localStorage.setItem(KEY + ":session", JSON.stringify(user));
+          db.demoLocation = location;
           return saveRender("تم حفظ موقع الجمعية في بيانات التجربة.");
         }
         const { error } = await supabaseClient

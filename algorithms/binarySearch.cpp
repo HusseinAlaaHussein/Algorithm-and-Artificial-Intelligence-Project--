@@ -31,7 +31,7 @@ extern "C" int binarySearchDonationId(int ids[], int size, int target)
 
     return binarySearch(ids, size, target);
 }
-
+// تعمل لو اشتغل الكود ك سي بلس بلس اي بدون
 #ifndef __EMSCRIPTEN__
 int main()
 {

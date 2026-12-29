@@ -3,7 +3,7 @@ using namespace std;
 
 // 0 means there is no direct road; positive values are road lengths in meters.
 extern "C" int findShortestPath(int roads[], int nodeCount, int start, int destination,
-                     int path[], int maxPath)
+                                int path[], int maxPath)
 {
     cout << "Dijkstra is running" << endl;
 
@@ -101,4 +101,3 @@ int main()
     return 0;
 }
 #endif
-
